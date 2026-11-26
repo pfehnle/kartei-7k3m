@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Praxis">
-<meta name="theme-color" content="#1f3a2f">
+<meta name="theme-color" content="#d8eaf9">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="googlebot" content="noindex,nofollow">
@@ -20,37 +20,37 @@
 /* VOICE: ruhig, sorgfältig, vertrauenswürdig – eine Praxis, keine Marketingseite
    IDEA: die gut geführte Patientenkartei – Karteikarten, Verlauf, klare Stammdaten
    PICTURE: das Werkzeug selbst – Tagesübersicht, Akte mit Behandlungsverlauf
-   COLOUR and TYPE: tiefes Salbeigrün + warmes Papierweiß + Akzent Terrakotta; New York + SF (iPad-Systemschriften)
+   COLOUR and TYPE: Lichtblau + klares Weiß + Akzent Terrakotta; SF Pro Display/Text (modern, iPad-System)
    LAYOUT: iPad quer = Seitenleiste, iPad hoch = Symbolleiste links, Handy = Menü */
-:root{color-scheme:light dark;--serif:ui-serif,"New York",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
---bg:light-dark(#f5f3ee,#121714);--panel:light-dark(#ffffff,#1b221e);--panel2:light-dark(#faf8f4,#202823);
---ink:light-dark(#1d2621,#e7ece8);--muted:light-dark(#66716b,#9aa69f);--line:light-dark(#e3dfd5,#2e3832);
---acc:light-dark(#2f6650,#7fc3a2);--acc-ink:light-dark(#fff,#0f1a14);--acc-soft:light-dark(#e4efe8,#1f3329);
---side:light-dark(#1f3a2f,#0d1511);--side-ink:#e6efe9;--side-mut:#9fb9ab;
+:root{color-scheme:light dark;--serif:-apple-system,"SF Pro Display",BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+--bg:light-dark(#f2f7fc,#0e151c);--panel:light-dark(#ffffff,#16202a);--panel2:light-dark(#f6fafe,#1b2733);
+--ink:light-dark(#132a3e,#e4eef7);--muted:light-dark(#5b6f82,#93a8bb);--line:light-dark(#dbe6f0,#283847);
+--acc:light-dark(#2a7cc4,#7cbdf2);--acc-ink:light-dark(#fff,#0a1724);--acc-soft:light-dark(#e1eefa,#183049);
+--side:light-dark(#d8eaf9,#111c26);--side-ink:light-dark(#12324d,#dbe8f4);--side-mut:light-dark(#4d6b86,#8aa3b9);--side-on:light-dark(#2a7cc4,#7cbdf2);--side-on-ink:light-dark(#fff,#0a1724);--side-hover:light-dark(rgba(42,124,196,.1),rgba(255,255,255,.06));
 --warn:light-dark(#b4532a,#e8946b);--warn-soft:light-dark(#fbeee6,#3a2419);--ok:light-dark(#2f7a4f,#8fd6a8);--ok-soft:light-dark(#e3f3e8,#1d3526);
---shadow:0 1px 2px rgba(20,30,25,.06),0 4px 14px rgba(20,30,25,.05)}
+--shadow:0 1px 2px rgba(20,45,75,.06),0 4px 14px rgba(20,45,75,.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:15.5px/1.5 var(--sans);overflow-x:clip}
-h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.15;text-wrap:balance}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.015em;margin:0;line-height:1.15;text-wrap:balance}
 h1{font-size:clamp(26px,3vw,34px)}h2{font-size:20px}h3{font-size:16px;font-family:inherit;font-weight:700}
 a{color:var(--acc)}
 button,input,select,textarea{font:inherit;color:inherit}
 #app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 #side{background:var(--side);color:var(--side-ink);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;overflow:auto;z-index:30}
 .brand{display:flex;gap:11px;align-items:center;padding:0 8px}
-.logo{width:40px;height:40px;border-radius:12px;background:#e6efe9;color:#1f3a2f;display:grid;place-items:center;flex:none}
-.bname{font-family:var(--serif);font-size:17px;font-weight:600;line-height:1.15}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--side-on);color:var(--side-on-ink);display:grid;place-items:center;flex:none}
+.bname{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
 .bsub{font-size:12.5px;color:var(--side-mut)}
 #nav{display:flex;flex-direction:column;gap:2px}
 #nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--side-ink);text-decoration:none;font-weight:500;min-height:44px}
-#nav a:hover{background:rgba(255,255,255,.07)}
-#nav a.on{background:#e6efe9;color:#1f3a2f}
-#nav .cnt{margin-left:auto;font-size:12px;color:var(--side-mut)}#nav a.on .cnt{color:#41634f}
-.sidefoot{margin-top:auto;font-size:12.5px;color:var(--side-mut);padding:12px;border-top:1px solid rgba(255,255,255,.1);line-height:1.45}
+#nav a:hover{background:var(--side-hover)}
+#nav a.on{background:var(--side-on);color:var(--side-on-ink)}
+#nav .cnt{margin-left:auto;font-size:12px;color:var(--side-mut)}#nav a.on .cnt{color:inherit;opacity:.85}
+.sidefoot{margin-top:auto;font-size:12.5px;color:var(--side-mut);padding:12px;border-top:1px solid rgba(18,50,77,.12);line-height:1.45}
 .sidefoot b{color:var(--side-ink);font-weight:600}
-.sidefoot .alert{color:#f3b48f}
+.sidefoot .alert{color:var(--warn)}
 #top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);display:flex;gap:12px;align-items:center;padding:12px clamp(16px,3vw,36px);border-bottom:1px solid var(--line)}
 #menuBtn{display:none}
 .search{position:relative;flex:1;max-width:560px}
@@ -159,18 +159,18 @@ legend{font-weight:700;font-size:14px;color:var(--acc);margin-bottom:10px;paddin
 #toast.show{opacity:1;transform:translateX(-50%)}
 .dayhead{font-weight:700;margin:18px 0 6px;display:flex;gap:10px;align-items:baseline}
 .dayhead:first-child{margin-top:0}
-.welcome{background:var(--side);color:var(--side-ink);border-radius:20px;padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:18px}
-.welcome h1{color:#fff}.welcome p{color:var(--side-mut);margin:10px 0 18px}
-.welcome .btn{border-color:transparent}
+.welcome{background:linear-gradient(135deg,#2a7cc4,#58a8e6);color:#fff;border-radius:20px;padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:18px}
+.welcome h1{color:#fff}.welcome p{color:rgba(255,255,255,.9);margin:10px 0 18px}
+.welcome .btn{border-color:transparent}.welcome .btn.primary{background:#fff;color:#1d5f99}
 .steps{display:grid;gap:10px}
-.steps div{background:rgba(255,255,255,.07);padding:12px 14px;border-radius:12px;font-size:14.5px}
+.steps div{background:rgba(255,255,255,.16);padding:12px 14px;border-radius:12px;font-size:14.5px}
 .steps b{color:#fff}
 .map td{cursor:auto;vertical-align:middle}.map tr:hover{background:none}
 .map select{min-width:220px}
 .sample{font-size:13px;color:var(--muted);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;background:var(--panel2)}
 .drop.over{border-color:var(--acc);background:var(--acc-soft)}
-.radios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.radios{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .radio{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:block}
 .radio input{accent-color:var(--acc)}
 .radio:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}
@@ -200,8 +200,14 @@ main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .banner svg{color:var(--acc);flex:none}
 .viewer img{max-width:100%;max-height:70vh;display:block;margin:auto;border-radius:10px}
 .viewer iframe{width:100%;height:70vh;border:0;border-radius:10px;background:#fff}
+#sugbox{position:fixed;z-index:80;display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(10,30,55,.2);max-height:320px;overflow-y:auto;padding:4px}
+#sugbox .sh{font-size:12px;color:var(--muted);padding:6px 10px 2px}
+#sugbox button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 10px;border-radius:8px;text-align:left;font-size:15px;cursor:pointer;color:var(--ink);min-height:44px}
+#sugbox button:hover,#sugbox button:active{background:var(--acc-soft)}
+#sugbox b{white-space:nowrap;color:var(--acc)}
+.possum{font-size:15px}
 @media(hover:none){.btn:hover{border-color:var(--line)}.btn.primary:hover{border-color:var(--acc);filter:none}#nav a:hover{background:none}tbody tr:hover,.li:hover{background:none}}
-@media(max-width:1150px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.radios{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1150px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1150px) and (min-width:701px){
  #app{grid-template-columns:96px minmax(0,1fr)}
  #side{padding-left:6px;padding-right:6px;align-items:center}
@@ -209,8 +215,8 @@ main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
  #nav{width:100%;align-items:center}
  #nav a{flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;padding:10px 2px;width:84px;min-height:64px;text-align:center;line-height:1.1;justify-content:center}
  #nav .lg{display:none}#nav .sh{display:block}
- #nav .cnt{position:absolute;top:5px;right:10px;background:#3d6b57;color:#fff;border-radius:999px;font-size:10.5px;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin:0;text-align:center}
- #nav a.on .cnt{color:#fff;background:#2f6650}
+ #nav .cnt{position:absolute;top:5px;right:10px;background:var(--side-on);color:var(--side-on-ink);border-radius:999px;font-size:10.5px;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin:0;text-align:center}
+ #nav a.on .cnt{background:var(--side-on-ink);color:var(--side-on)}
 }
 @media(max-width:960px){.grid2,.grid3,.welcome{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.inline-new{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
@@ -223,7 +229,6 @@ main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 @media(max-width:600px){
  .fgrid{grid-template-columns:minmax(0,1fr)}.fld.w2{grid-column:auto}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
- .radios{grid-template-columns:minmax(0,1fr)}
  .lrow{grid-template-columns:minmax(0,1fr) 40px}.lrow .lp{grid-column:1}
  #quickLabel{display:none}
  table{font-size:14px}
@@ -336,7 +341,7 @@ function normalize(d){const e=emptyDb();for(const k of ['besitzer','tiere','beha
 let storageOK=true;
 function load(){try{const s=localStorage.getItem(KEY);if(s)return normalize(JSON.parse(s))}catch(e){storageOK=false}return emptyDb()}
 let db=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));storageOK=true}catch(e){storageOK=false;toast('Speichern im Browser nicht möglich – bitte Backup exportieren')}sideFoot()}
+function save(){db.behandlungen.forEach(migrateBeh);try{localStorage.setItem(KEY,JSON.stringify(db));storageOK=true}catch(e){storageOK=false;toast('Speichern im Browser nicht möglich – bitte Backup exportieren')}sideFoot()}
 const get=(tb,id)=>db[tb].find(r=>r.id===id);
 const tiereVon=bid=>db.tiere.filter(t=>t.besitzerId===bid);
 const behVon=tid=>db.behandlungen.filter(h=>h.tierId===tid).sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));
@@ -346,6 +351,15 @@ const bFull=b=>b?[b.anrede&&b.anrede!=='Firma'?b.anrede:'',b.vorname,b.nachname]
 const tName=t=>t?t.name||'(ohne Namen)':'–';
 const tLabel=t=>{if(!t)return'–';const b=get('besitzer',t.besitzerId);return tName(t)+(t.art?' · '+t.art:'')+(b?' – '+bName(b):'')};
 function alter(g){if(!g)return'';const d=new Date(g+'T12:00');if(isNaN(d))return'';const n=new Date();let m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth();if(n.getDate()<d.getDate())m--;if(m<0)return'';if(m<24)return m+' Mon.';return Math.floor(m/12)+' J.'}
+const normKn=s=>String(s??'').trim().replace(/^0+(?=\d)/,'').toLowerCase();
+const hOwner=h=>h.tierId?(get('tiere',h.tierId)?.besitzerId||h.besitzerId||''):(h.besitzerId||'');
+const hSum=h=>(h.positionen&&h.positionen.length)?h.positionen.reduce((s,p)=>s+(Number(p.menge)||0)*(Number(p.preis)||0),0):(Number(num(h.preis))||0);
+function migrateBeh(h){if(!Array.isArray(h.positionen)){const p=num(h.preis);h.positionen=p!==''?[{text:h.therapieart||h.anlass||'Behandlung',menge:1,preis:p}]:[]}if(h.positionen.length)h.preis=Math.round(hSum(h)*100)/100}
+function nextKundennr(){const ns=db.besitzer.map(b=>String(b.kundennr||'').trim()).filter(x=>/^\d+$/.test(x));if(!ns.length)return'';const w=Math.max(...ns.map(x=>x.length));return String(Math.max(...ns.map(Number))+1).padStart(w,'0')}
+function nextNrFor(bid){const b=bid&&get('besitzer',bid);const kn=b&&String(b.kundennr||'').trim();if(!kn)return nextNr();let mx=0;const pre=kn+'-';db.rechnungen.forEach(r=>{const n=String(r.nr||'');if(n.startsWith(pre)){const x=parseInt(n.slice(pre.length),10);if(x>mx)mx=x}});return pre+String(mx+1).padStart(2,'0')}
+const readPos=trs=>trs.map(tr=>{const m=num($('.pm',tr).value);return{text:$('.pt',tr).value.trim(),menge:m===''?1:m,preis:num($('.pp',tr).value)}}).filter(p=>p.text||p.preis!=='');
+const normStatus=v=>{v=ci(v);if(/^(nein|no|offen|unbezahlt|0|false|falsch|-)$/.test(v))return'offen';if(/storn/.test(v))return'storniert';return'bezahlt'};
+const posRowHTML=p=>`<tr><td style="width:60%"><input class="pt sug" data-sug="leistung" autocomplete="off" value="${esc(p.text)}" placeholder="Leistung – tippen für Vorschläge"></td><td style="width:12%"><input class="pm" inputmode="decimal" value="${esc(String(p.menge??1).replace('.',','))}"></td><td style="width:18%"><input class="pp" inputmode="decimal" value="${esc(p.preis===''||p.preis==null?'':String(p.preis).replace('.',','))}" placeholder="0,00"></td><td><button type="button" class="icon-btn" data-act="delpos" aria-label="Entfernen">${ic('x',16)}</button></td></tr>`;
 const invTotal=r=>{const net=(r.positionen||[]).reduce((s,p)=>s+(Number(num(p.menge))||0)*(Number(num(p.preis))||0),0);const ku=r.ku??db.einstellungen.kleinunternehmer;const rate=ku?0:Number(r.mwst??db.einstellungen.mwst)||0;const st=Math.round(net*rate)/100;return{net,st,rate,brutto:net+st,ku}};
 
 /* ============ Schema / Eingabemasken ============ */
@@ -355,7 +369,7 @@ const GESCHL=['','männlich','weiblich','männlich kastriert','weiblich kastrier
 const THER=['','Erstanamnese','Homöopathie','Phytotherapie','Akupunktur','Akupressur','Blutegeltherapie','Bachblüten','Schüßler-Salze','Physiotherapie','Osteopathie','Chiropraktik','Ernährungsberatung','Verhaltensberatung','Laser-/Magnetfeldtherapie','Bioresonanz','Kontrolle','Sonstiges'];
 const S={
 besitzer:{label:'Besitzer',one:'Besitzer',sections:[
- ['Person',[f('anrede','Anrede','select',{o:['','Frau','Herr','Familie','Firma']}),f('vorname','Vorname'),f('nachname','Nachname / Firma','text',{req:1})]],
+ ['Person',[f('kundennr','Kundennummer'),f('anrede','Anrede','select',{o:['','Frau','Herr','Familie','Firma']}),f('vorname','Vorname'),f('nachname','Nachname / Firma','text',{req:1,w:2})]],
  ['Kontakt',[f('telefon','Telefon','tel'),f('mobil','Mobil','tel'),f('email','E-Mail','email')]],
  ['Adresse',[f('strasse','Straße und Hausnummer','text',{w:2}),f('plz','PLZ'),f('ort','Ort','text',{w:2})]],
  ['Notizen & Verknüpfungen',[f('notizen','Notizen','textarea',{w:3}),f('links','Links (iCloud, Dropbox, Website …)','links',{w:3})]]]},
@@ -364,18 +378,19 @@ tiere:{label:'Patienten',one:'Patient',sections:[
  ['Gesundheit',[f('allergien','Allergien & Unverträglichkeiten','textarea',{w:3,rows:2}),f('vorerkrankungen','Vorerkrankungen / Vorgeschichte','textarea',{w:3}),f('medikation','Aktuelle Medikation','textarea',{rows:2}),f('fuetterung','Fütterung','textarea',{rows:2}),f('haltung','Haltung','textarea',{rows:2})]],
  ['Notizen & Verknüpfungen',[f('notizen','Notizen','textarea',{w:3}),f('links','Links zu Dokumenten (iCloud, Dropbox …)','links',{w:3})]]]},
 behandlungen:{label:'Behandlungen',one:'Behandlung',sections:[
- ['Allgemein',[f('tierId','Patient','ref',{ref:'tiere',req:1,w:2}),f('datum','Datum','date',{req:1}),f('anlass','Anlass / Vorstellungsgrund','text',{w:2,req:1}),f('dauer','Dauer','number',{u:'Min.'})]],
+ ['Allgemein',[f('tierId','Patient','ref',{ref:'tiere',w:2}),f('datum','Datum','date',{req:1}),f('anlass','Anlass / Vorstellungsgrund','text',{w:2,req:1,sug:'anlass'}),f('dauer','Dauer','number',{u:'Min.'})]],
  ['Untersuchung',[f('anamnese','Anamnese','textarea',{w:3}),f('befund','Befund','textarea',{w:3,rows:2}),f('diagnose','Einschätzung / Diagnose','textarea',{w:3,rows:2})]],
  ['Therapie',[f('therapieart','Therapieform','select',{o:THER}),f('therapie','Maßnahmen','textarea',{w:2,rows:2}),f('mittel','Mittel & Dosierung','textarea',{w:3,rows:2}),f('empfehlung','Empfehlungen für den Besitzer','textarea',{w:3,rows:2})]],
- ['Abschluss',[f('folgetermin','Folgetermin geplant am','date'),f('preis','Honorar','number',{u:'€'}),f('notizen','Interne Notizen','textarea',{w:3,rows:2}),f('links','Links','links',{w:3})]]]},
+ ['Leistungen & Honorar',[f('positionen','Leistungen','positions',{w:3})]],
+ ['Abschluss',[f('folgetermin','Folgetermin geplant am','date'),f('notizen','Interne Notizen','textarea',{w:2,rows:2}),f('links','Links','links',{w:3})]]]},
 termine:{label:'Termine',one:'Termin',sections:[
  ['Termin',[f('tierId','Patient','ref',{ref:'tiere',w:2}),f('art','Art','select',{o:['Behandlung','Erstanamnese','Kontrolle','Hausbesuch','Stallbesuch','Telefonat','Video','Sonstiges']}),f('datum','Datum','date',{req:1}),f('uhrzeit','Uhrzeit','time',{req:1}),f('dauer','Dauer','number',{u:'Min.'}),f('ort','Ort','select',{o:['Praxis','Hausbesuch','Stall','Telefon/Video']}),f('status','Status','select',{o:['geplant','bestätigt','erledigt','abgesagt']}),f('titel','Kurzinfo (falls kein Patient)'),f('notiz','Notiz','textarea',{w:3,rows:2})]]]}
 };
 const fields=tb=>S[tb].sections.flatMap(s=>s[1]);
-const DEF={behandlungen:()=>({datum:today(),dauer:60}),termine:()=>({datum:today(),uhrzeit:'09:00',dauer:60,art:'Behandlung',ort:'Praxis',status:'geplant'}),tiere:()=>({}),besitzer:()=>({})};
+const DEF={behandlungen:()=>({datum:today(),dauer:60}),termine:()=>({datum:today(),uhrzeit:'09:00',dauer:60,art:'Behandlung',ort:'Praxis',status:'geplant'}),tiere:()=>({}),besitzer:()=>({kundennr:nextKundennr()})};
 
 function refOptions(tb,cur){
- if(tb==='besitzer')return db.besitzer.map(b=>[b.id,bName(b)]).sort((a,b)=>a[1].localeCompare(b[1],'de'));
+ if(tb==='besitzer')return db.besitzer.map(b=>[b.id,(b.kundennr?b.kundennr+' · ':'')+bName(b)]).sort((a,b)=>a[1].localeCompare(b[1],'de',{numeric:true}));
  return db.tiere.filter(t=>!t.verstorben||t.id===cur).map(t=>[t.id,tLabel(t)]).sort((a,b)=>a[1].localeCompare(b[1],'de'));
 }
 function fieldHTML(fd,v){
@@ -388,7 +403,8 @@ function fieldHTML(fd,v){
  case'check':inp=`<label class="chk"><input type="checkbox" name="${fd.k}"${v?' checked':''}> ${esc(fd.cl||'Ja')}</label>`;break;
  case'links':inp=linksEditor(v||[]);break;
  case'number':inp=`<input id="${id}" name="${fd.k}" type="text" inputmode="decimal" value="${esc(v===''||v==null?'':String(v).replace('.',','))}"${req}>`;break;
- default:inp=`<input id="${id}" name="${fd.k}" type="${fd.t}" value="${esc(v)}"${req}>`;
+ case'positions':inp=`<div data-pos><div class="scroll"><table class="pos"><thead><tr><th>Leistung</th><th>Menge</th><th>Einzelpreis €</th><th></th></tr></thead><tbody>${(v&&v.length?v:[{text:'',menge:1,preis:''}]).map(posRowHTML).join('')}</tbody></table></div><div class="ch" style="margin-top:6px"><button type="button" class="btn sm ghost" data-act="addpos">${ic('plus',14)} Leistung hinzufügen</button><b class="possum"></b></div></div>`;break;
+ default:inp=`<input id="${id}" name="${fd.k}" type="${fd.t}" value="${esc(v)}"${req}${fd.sug?` class="sug" data-sug="${fd.sug}" autocomplete="off"`:''}>`;
  }
  return `<div class="fld${w}"><label for="${id}">${esc(fd.l)}${fd.req?' *':''}${fd.u?` <span class="u">(${esc(fd.u)})</span>`:''}</label>${inp}</div>`;
 }
@@ -397,6 +413,7 @@ const linksEditor=a=>`<div data-links>${a.map(linkRow).join('')}<button type="bu
 function readForm(form,tb){
  const o={};
  for(const fd of fields(tb)){
+  if(fd.t==='positions'){o.positionen=readPos($$('[data-pos] tbody tr',form));continue}
   if(fd.t==='links'){o.links=$$('.lrow',form).map(r=>({label:$('.ll',r).value.trim(),pfad:$('.lp',r).value.trim()})).filter(l=>l.pfad);continue}
   const el=form.elements[fd.k];if(!el)continue;
   if(fd.t==='check')o[fd.k]=el.checked;
@@ -421,12 +438,15 @@ function openForm(tb,id,defs={},after){
  <div class="mb">${sc.sections.map(([t,fs])=>`<fieldset><legend>${esc(t)}</legend><div class="fgrid">${fs.map(fd=>fieldHTML(fd,rec[fd.k])).join('')}</div></fieldset>`).join('')}</div>
  <div class="mf">${!isNew?`<button type="button" class="btn danger ghost" id="delBtn">${ic('trash',16)} Löschen</button>`:''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn primary">${ic('check',16)} Speichern</button></div></form>`);
  const frm=$('#frm');
+ const psb=$('[data-pos]',frm);if(psb){const upd=()=>{$('.possum',psb).textContent='Summe '+eur(readPos($$('tbody tr',psb)).reduce((s,p)=>s+(Number(p.menge)||0)*(Number(p.preis)||0),0))};upd();frm.addEventListener('input',upd)}
  const bsel=frm.elements.besitzerId;
  if(bsel)bsel.addEventListener('change',()=>$('#inlineNew').classList.toggle('show',bsel.value==='__new'));
  frm.onsubmit=e=>{e.preventDefault();
   const miss=fields(tb).filter(fd=>fd.req&&fd.t!=='links'&&!frm.elements[fd.k]?.value.trim());
   if(miss.length){toast('Bitte ausfüllen: '+miss.map(m=>m.l).join(', '));frm.elements[miss[0].k].focus();return}
   const data=readForm(frm,tb);
+  if(tb==='besitzer'&&data.kundennr){const dup=db.besitzer.find(b=>b.id!==id&&normKn(b.kundennr)===normKn(data.kundennr));if(dup){toast(`Kundennummer ${data.kundennr} ist schon vergeben (${bName(dup)})`);frm.elements.kundennr.focus();return}}
+  if(tb==='behandlungen'&&!data.tierId&&!rec.besitzerId){toast('Bitte Patient wählen');return}
   if(data.besitzerId==='__new'){const nn=frm.elements.nb_nachname.value.trim();if(!nn){toast('Bitte Nachname des neuen Besitzers eingeben');frm.elements.nb_nachname.focus();return}
    const nb={id:uid(),vorname:frm.elements.nb_vorname.value.trim(),nachname:nn,telefon:frm.elements.nb_telefon.value.trim(),email:frm.elements.nb_email.value.trim(),erstellt:new Date().toISOString()};db.besitzer.push(nb);data.besitzerId=nb.id}
   let r;if(isNew){r={id:uid(),erstellt:new Date().toISOString(),...data};db[tb].push(r)}else{r=Object.assign(old,data,{geaendert:new Date().toISOString()})}
@@ -472,7 +492,7 @@ function renderNav(){
 }
 function sideFoot(){
  const lb=db.einstellungen.letztesBackup;const days=lb?Math.floor((Date.now()-new Date(lb))/864e5):null;
- $('#sidefoot').innerHTML=`${storageOK?'Daten liegen <b>nur auf diesem Gerät</b>.':'<span class="alert">Browser-Speicher nicht verfügbar – Daten gehen beim Schließen verloren.</span>'}<br>${lb?`Letztes Backup: <b>${fmtD(lb.slice(0,10))}</b>${days>14?' <span class="alert">– bitte neu sichern</span>':''}`:'<span class="alert">Noch kein Backup erstellt.</span>'} <a href="#einstellungen" style="color:#e6efe9">Sichern</a>`;
+ $('#sidefoot').innerHTML=`${storageOK?'Daten liegen <b>nur auf diesem Gerät</b>.':'<span class="alert">Browser-Speicher nicht verfügbar – Daten gehen beim Schließen verloren.</span>'}<br>${lb?`Letztes Backup: <b>${fmtD(lb.slice(0,10))}</b>${days>14?' <span class="alert">– bitte neu sichern</span>':''}`:'<span class="alert">Noch kein Backup erstellt.</span>'} <a href="#einstellungen" style="color:var(--side-on)">Sichern</a>`;
 }
 function render(){
  renderNav();sideFoot();
@@ -495,9 +515,9 @@ function vDash(){
  const woche=db.termine.filter(m=>m.datum>td&&m.datum<=in7&&m.status!=='abgesagt').sort((a,b)=>(a.datum+a.uhrzeit).localeCompare(b.datum+b.uhrzeit));
  const offen=db.rechnungen.filter(r=>r.status==='offen');const offenSum=offen.reduce((s,r)=>s+invTotal(r).brutto,0);
  const ueberf=offen.filter(r=>r.datum&&iso(addDays(Number(db.einstellungen.zahlungsziel)||14,new Date(r.datum+'T12:00')))<td).length;
- const folge=db.behandlungen.filter(h=>h.folgetermin&&h.folgetermin>=iso(addDays(-7))&&h.folgetermin<=in30&&!db.termine.some(m=>m.tierId===h.tierId&&m.datum>=(h.datum||'')&&m.datum>=iso(addDays(-7))&&m.status!=='abgesagt')).sort((a,b)=>a.folgetermin.localeCompare(b.folgetermin));
+ const folge=db.behandlungen.filter(h=>h.tierId&&h.folgetermin&&h.folgetermin>=iso(addDays(-7))&&h.folgetermin<=in30&&!db.termine.some(m=>m.tierId===h.tierId&&m.datum>=(h.datum||'')&&m.datum>=iso(addDays(-7))&&m.status!=='abgesagt')).sort((a,b)=>a.folgetermin.localeCompare(b.folgetermin));
  const last=[...db.behandlungen].sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')).slice(0,6);
- const unbil=db.behandlungen.filter(h=>!h.rechnungId&&Number(h.preis)>0);
+ const unbil=db.behandlungen.filter(h=>!h.rechnungId&&!h.altAbgerechnet&&hSum(h)>0);
  const d=new Date();const gruss=d.getHours()<11?'Guten Morgen':d.getHours()<18?'Guten Tag':'Guten Abend';
  const empty=!db.tiere.length&&!db.besitzer.length;
  return`${banner()}${empty?`<section class="welcome"><div><h1>Willkommen in deiner Praxisverwaltung</h1><p>Patienten, Besitzer, Behandlungen, Termine und Rechnungen an einem Ort. Starte mit deinen bestehenden Daten aus Ninox und Numbers – sie werden zusammengeführt, Doppelte erkannt.</p><div class="actions"><a class="btn primary" href="#import">${ic('up',17)} Daten importieren</a><button class="btn" data-act="demo">Beispieldaten ansehen</button><button class="btn" data-new="tiere">Ersten Patienten anlegen</button></div></div>
@@ -509,22 +529,22 @@ function vDash(){
   <div class="card"><div class="ch"><h2>Nächste 7 Tage</h2><a href="#termine" class="small">Alle Termine</a></div>${woche.length?`<div class="list">${woche.slice(0,8).map(m=>terminRow(m,1)).join('')}</div>`:`<p class="muted" style="margin:0">Keine weiteren Termine.</p>`}</div>
  </div><div class="stack-v">
   ${folge.length?`<div class="card"><h2>Folgetermine vereinbaren</h2><div class="list">${folge.slice(0,6).map(h=>{const t=get('tiere',h.tierId);return`<div class="li" data-go="tier-${h.tierId}"><div class="avatar">${esc(tName(t)[0]||'?')}</div><div class="grow"><b>${esc(tName(t))}</b><div class="small muted">fällig ${esc(fmtD(h.folgetermin))} · ${esc(h.anlass||'')}</div></div><button class="btn sm" data-new="termine" data-tier="${h.tierId}" data-date="${h.folgetermin}">Termin</button></div>`}).join('')}</div></div>`:''}
-  <div class="card"><div class="ch"><h2>Letzte Behandlungen</h2><a href="#behandlungen" class="small">Alle</a></div>${last.length?`<div class="list">${last.map(h=>{const t=get('tiere',h.tierId);return`<div class="li" data-go="tier-${h.tierId}"><div class="avatar">${esc(tName(t)[0]||'?')}</div><div class="grow"><b>${esc(tName(t))}</b> <span class="muted small">${esc(fmtD(h.datum))}</span><div class="small muted">${esc(h.anlass||'')}${h.therapieart?' · '+esc(h.therapieart):''}</div></div></div>`}).join('')}</div>`:`<p class="muted" style="margin:0">Noch keine Behandlungen erfasst.</p>`}</div>
-  ${unbil.length?`<div class="card"><h2>Noch nicht abgerechnet</h2><p class="muted" style="margin:0 0 10px">${unbil.length} Behandlung(en) mit Honorar, zusammen ${eur(unbil.reduce((s,h)=>s+Number(h.preis),0))}. Rechnungen erstellst du in der Besitzer-Ansicht mit einem Klick.</p><a href="#besitzer" class="btn sm">Zu den Besitzern</a></div>`:''}
+  <div class="card"><div class="ch"><h2>Letzte Behandlungen</h2><a href="#behandlungen" class="small">Alle</a></div>${last.length?`<div class="list">${last.map(h=>{const t=get('tiere',h.tierId);const nm=t?tName(t):bName(get('besitzer',hOwner(h)));return`<div class="li" data-go="${h.tierId?'tier-'+h.tierId:'kunde-'+hOwner(h)}"><div class="avatar">${esc(nm[0]||'?')}</div><div class="grow"><b>${esc(nm)}</b> <span class="muted small">${esc(fmtD(h.datum))}</span><div class="small muted">${esc(h.anlass||'')}${h.therapieart?' · '+esc(h.therapieart):''}</div></div></div>`}).join('')}</div>`:`<p class="muted" style="margin:0">Noch keine Behandlungen erfasst.</p>`}</div>
+  ${unbil.length?`<div class="card"><h2>Noch nicht abgerechnet</h2><p class="muted" style="margin:0 0 10px">${unbil.length} Behandlung(en) mit Honorar, zusammen ${eur(unbil.reduce((s,h)=>s+hSum(h),0))}. Rechnungen erstellst du in der Besitzer-Ansicht mit einem Klick.</p><a href="#besitzer" class="btn sm">Zu den Besitzern</a></div>`:''}
  </div></div>`;
 }
 
 /* ============ Listen ============ */
 const COLS={
- besitzer:[['Name',b=>`<b>${esc(bName(b))}</b>`,b=>bName(b).toLowerCase()],['Ort',b=>esc([b.plz,b.ort].filter(Boolean).join(' ')),b=>ci(b.ort)],['Telefon',b=>esc(b.mobil||b.telefon),null],['E-Mail',b=>esc(b.email),null],['Tiere',b=>esc(tiereVon(b.id).map(tName).join(', ')),null]],
- tiere:[['Name',t=>`<b>${esc(tName(t))}</b>${t.verstorben?' <span class="tag grey">inaktiv</span>':''}${t.allergien?' <span class="tag warn" title="Allergien">!</span>':''}`,t=>ci(t.name)],['Art / Rasse',t=>esc([t.art,t.rasse].filter(Boolean).join(' · ')),t=>ci(t.art)],['Alter',t=>esc(alter(t.geburtsdatum)),t=>t.geburtsdatum||''],['Besitzer',t=>esc(bName(get('besitzer',t.besitzerId))),t=>bName(get('besitzer',t.besitzerId)).toLowerCase()],['Letzte Behandlung',t=>esc(fmtD(behVon(t.id)[0]?.datum)),t=>behVon(t.id)[0]?.datum||'']],
- behandlungen:[['Datum',h=>esc(fmtD(h.datum)),h=>h.datum||''],['Patient',h=>`<b>${esc(tName(get('tiere',h.tierId)))}</b>`,h=>ci(get('tiere',h.tierId)?.name)],['Anlass',h=>esc(h.anlass),h=>ci(h.anlass)],['Therapie',h=>h.therapieart?`<span class="tag">${esc(h.therapieart)}</span>`:'',h=>ci(h.therapieart)],['Honorar',h=>h.preis!==''&&h.preis!=null?eur(h.preis)+(h.rechnungId?' <span class="tag ok">abgerechnet</span>':''):'',h=>Number(h.preis)||0,'num']]
+ besitzer:[['Kd.-Nr.',b=>esc(b.kundennr||''),b=>String(b.kundennr||'')],['Name',b=>`<b>${esc(bName(b))}</b>`,b=>bName(b).toLowerCase()],['Ort',b=>esc([b.plz,b.ort].filter(Boolean).join(' ')),b=>ci(b.ort)],['Telefon',b=>esc(b.mobil||b.telefon),null],['E-Mail',b=>esc(b.email),null],['Tiere',b=>esc(tiereVon(b.id).map(tName).join(', ')),null]],
+ tiere:[['Name',t=>`<b>${esc(tName(t))}</b>${t.verstorben?' <span class="tag grey">inaktiv</span>':''}${t.allergien?' <span class="tag warn" title="Allergien">!</span>':''}`,t=>ci(t.name)],['Art / Rasse',t=>esc([t.art,t.rasse].filter(Boolean).join(' · ')),t=>ci(t.art)],['Alter',t=>esc(alter(t.geburtsdatum)),t=>t.geburtsdatum||''],['Besitzer',t=>{const b=get('besitzer',t.besitzerId);return esc(bName(b))+(b&&b.kundennr?` <span class="muted small">${esc(b.kundennr)}</span>`:'')},t=>bName(get('besitzer',t.besitzerId)).toLowerCase()],['Letzte Behandlung',t=>esc(fmtD(behVon(t.id)[0]?.datum)),t=>behVon(t.id)[0]?.datum||'']],
+ behandlungen:[['Datum',h=>esc(fmtD(h.datum)),h=>h.datum||''],['Patient',h=>h.tierId?`<b>${esc(tName(get('tiere',h.tierId)))}</b>`:`<span class="muted">Kunde:</span> ${esc(bName(get('besitzer',h.besitzerId)))}`,h=>ci(get('tiere',h.tierId)?.name||bName(get('besitzer',h.besitzerId)))],['Anlass',h=>esc(h.anlass),h=>ci(h.anlass)],['Therapie',h=>h.therapieart?`<span class="tag">${esc(h.therapieart)}</span>`:'',h=>ci(h.therapieart)],['Honorar',h=>hSum(h)?eur(hSum(h))+(h.rechnungId||h.altAbgerechnet?' <span class="tag ok">abgerechnet</span>':''):'',h=>hSum(h),'num']]
 };
 const listState={besitzer:{q:'',s:0,d:1},tiere:{q:'',s:0,d:1,inakt:false},behandlungen:{q:'',s:0,d:-1}};
-const rowText=(tb,r)=>{let s=Object.values(r).filter(v=>typeof v==='string').join(' ');if(tb==='tiere')s+=' '+bName(get('besitzer',r.besitzerId));if(tb==='behandlungen')s+=' '+tLabel(get('tiere',r.tierId));if(tb==='besitzer')s+=' '+tiereVon(r.id).map(tName).join(' ');return s.toLowerCase()};
+const rowText=(tb,r)=>{let s=Object.values(r).filter(v=>typeof v==='string').join(' ');if(tb==='tiere')s+=' '+bName(get('besitzer',r.besitzerId));if(tb==='behandlungen')s+=' '+tLabel(get('tiere',r.tierId))+' '+bName(get('besitzer',hOwner(r)))+' '+(r.positionen||[]).map(p=>p.text).join(' ');if(tb==='besitzer')s+=' '+tiereVon(r.id).map(tName).join(' ');return s.toLowerCase()};
 function listRows(tb){const st=listState[tb],cols=COLS[tb];let rows=db[tb];if(tb==='tiere'&&!st.inakt)rows=rows.filter(t=>!t.verstorben);
  const words=ci(st.q).split(/\s+/).filter(Boolean);if(words.length)rows=rows.filter(r=>{const t=rowText(tb,r);return words.every(w=>t.includes(w))});
- const key=cols[st.s][2]||(r=>'');rows=[...rows].sort((a,b)=>{const x=key(a),y=key(b);return(typeof x==='number'?x-y:String(x).localeCompare(String(y),'de'))*st.d});return rows}
+ const key=cols[st.s][2]||(r=>'');rows=[...rows].sort((a,b)=>{const x=key(a),y=key(b);return(typeof x==='number'?x-y:String(x).localeCompare(String(y),'de',{numeric:true}))*st.d});return rows}
 function tbodyHTML(tb){const rows=listRows(tb);const go=tb==='besitzer'?'kunde':tb==='tiere'?'tier':null;
  if(!rows.length)return`<tr><td colspan="9" class="empty">${db[tb].length?'Keine Treffer.':'Noch keine Einträge. Lege den ersten an oder importiere deine Daten.'}</td></tr>`;
  return rows.map(r=>`<tr ${go?`data-go="${go}-${r.id}"`:`data-edit="${tb}:${r.id}"`}>${COLS[tb].map(c=>`<td class="${c[3]||''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}
@@ -548,27 +568,30 @@ function vTier(id){const t=get('tiere',id);if(!t)return notFound();const b=get('
  <div class="grid3" style="margin-bottom:18px">
   <div class="card"><h2>Stammdaten</h2><dl class="kv">${kv('Geburtsdatum',fmtD(t.geburtsdatum))}${kv('Farbe',t.farbe)}${kv('Chip-Nr.',t.chip)}${kv('Haustierarzt',t.haustierarzt)}${kv('Angelegt',fmtD((t.erstellt||'').slice(0,10)))}</dl>${t.notizen?`<p style="white-space:pre-wrap;margin:12px 0 0">${esc(t.notizen)}</p>`:''}</div>
   <div class="card"><h2>Gesundheit</h2>${t.vorerkrankungen||t.medikation||t.fuetterung||t.haltung?`<dl class="kv">${kv('Vorgeschichte',t.vorerkrankungen)}${kv('Medikation',t.medikation)}${kv('Fütterung',t.fuetterung)}${kv('Haltung',t.haltung)}</dl>`:'<p class="muted" style="margin:0">Keine Angaben.</p>'}</div>
-  <div class="card"><h2>Besitzer</h2>${b?`<p style="margin:0 0 8px"><a href="#kunde-${b.id}"><b>${esc(bFull(b)||bName(b))}</b></a></p><dl class="kv">${kv('Telefon',b.telefon)}${kv('Mobil',b.mobil)}${kv('E-Mail',b.email)}${kv('Adresse',[b.strasse,[b.plz,b.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</dl>`:'<p class="muted" style="margin:0">Kein Besitzer zugeordnet.</p>'}</div>
+  <div class="card"><h2>Besitzer</h2>${b?`<p style="margin:0 0 8px"><a href="#kunde-${b.id}"><b>${esc(bFull(b)||bName(b))}</b></a></p><dl class="kv">${kv('Kd.-Nr.',b.kundennr)}${kv('Telefon',b.telefon)}${kv('Mobil',b.mobil)}${kv('E-Mail',b.email)}${kv('Adresse',[b.strasse,[b.plz,b.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</dl>`:'<p class="muted" style="margin:0">Kein Besitzer zugeordnet.</p>'}</div>
  </div>
  <div class="grid2"><div class="card"><div class="ch"><h2>Behandlungsverlauf</h2><span class="muted small">${hs.length} Einträge</span></div>${hs.length?`<div class="timeline">${hs.map((h,i)=>behItem(h,i<2)).join('')}</div>`:'<p class="muted" style="margin:0">Noch keine Behandlungen. Erfasse die erste über „Behandlung“.</p>'}</div>
  <div class="stack-v"><div class="card"><div class="ch"><h2>Termine</h2><button class="btn sm ghost" data-new="termine" data-tier="${t.id}">${ic('plus',14)} Termin</button></div>${kommend.length?`<div class="list">${kommend.map(m=>terminRow(m,1)).join('')}</div>`:'<p class="muted" style="margin:0">Keine anstehenden Termine.</p>'}${ts.length>kommend.length?`<p class="small muted" style="margin:10px 0 0">${ts.length-kommend.length} vergangene/abgesagte Termine</p>`:''}</div>
  ${attCard('tiere',t)}</div></div>`}
-function behItem(h,open){const sec=(l,v)=>v?`<div><h4>${l}</h4><p>${esc(v)}</p></div>`:'';
- return`<details class="tl"${open?' open':''}><summary><b>${esc(fmtD(h.datum))}</b>${h.therapieart?`<span class="tag">${esc(h.therapieart)}</span>`:''}<span class="grow">${esc(h.anlass||'')}</span>${h.preis?`<span class="muted small">${eur(h.preis)}</span>`:''}${h.rechnungId?'<span class="tag ok">abgerechnet</span>':''}</summary><div class="body">${sec('Anamnese',h.anamnese)}${sec('Befund',h.befund)}${sec('Einschätzung',h.diagnose)}${sec('Maßnahmen',h.therapie)}${sec('Mittel & Dosierung',h.mittel)}${sec('Empfehlungen',h.empfehlung)}${h.folgetermin?`<div><h4>Folgetermin</h4><p>${esc(fmtD(h.folgetermin))}</p></div>`:''}${sec('Interne Notizen',h.notizen)}${(h.anhaenge||[]).length||h.links?.length?`<div><h4>Anhänge</h4>${attGrid(h)}${h.links?.length?linksView(h.links):''}</div>`:''}
- <div class="actions no-print"><button class="btn sm" data-edit="behandlungen:${h.id}">${ic('edit',14)} Bearbeiten</button><label class="btn sm">${ic('cam',14)} Foto / Datei<input type="file" multiple hidden accept="image/*,application/pdf,.pdf" data-attach="behandlungen:${h.id}"></label>${!h.rechnungId?`<button class="btn sm" data-act="invFromBeh" data-id="${h.id}">${ic('euro',14)} Rechnung erstellen</button>`:`<button class="btn sm ghost" data-inv="${h.rechnungId}">Rechnung ansehen</button>`}${h.folgetermin?`<button class="btn sm ghost" data-new="termine" data-tier="${h.tierId}" data-date="${h.folgetermin}">Folgetermin eintragen</button>`:''}</div></div></details>`}
+function behItem(h,open,showTier){const sec=(l,v)=>v?`<div><h4>${l}</h4><p>${esc(v)}</p></div>`:'';
+ return`<details class="tl"${open?' open':''}><summary><b>${esc(fmtD(h.datum))}</b>${showTier?`<span class="tag grey">${esc(h.tierId?tName(get('tiere',h.tierId)):'ohne Tier')}</span>`:''}${h.therapieart?`<span class="tag">${esc(h.therapieart)}</span>`:''}<span class="grow">${esc(h.anlass||'')}</span>${hSum(h)?`<span class="muted small">${eur(hSum(h))}</span>`:''}${h.rechnungId||h.altAbgerechnet?'<span class="tag ok">abgerechnet</span>':''}</summary><div class="body">${(h.positionen||[]).length?`<div><h4>Leistungen</h4>${h.positionen.map(p=>`<p style="display:flex;gap:10px;margin:2px 0"><span style="flex:1">${esc(String(p.menge).replace('.',','))} × ${esc(p.text)}</span><span class="muted">${eur((Number(p.menge)||0)*(Number(p.preis)||0))}</span></p>`).join('')}</div>`:''}${h.rechnungNrAlt?`<div><h4>Rechnung</h4><p>${esc(h.rechnungNrAlt)}</p></div>`:''}${sec('Anamnese',h.anamnese)}${sec('Befund',h.befund)}${sec('Einschätzung',h.diagnose)}${sec('Maßnahmen',h.therapie)}${sec('Mittel & Dosierung',h.mittel)}${sec('Empfehlungen',h.empfehlung)}${h.folgetermin?`<div><h4>Folgetermin</h4><p>${esc(fmtD(h.folgetermin))}</p></div>`:''}${sec('Interne Notizen',h.notizen)}${(h.anhaenge||[]).length||h.links?.length?`<div><h4>Anhänge</h4>${attGrid(h)}${h.links?.length?linksView(h.links):''}</div>`:''}
+ <div class="actions no-print"><button class="btn sm" data-edit="behandlungen:${h.id}">${ic('edit',14)} Bearbeiten</button><label class="btn sm">${ic('cam',14)} Foto / Datei<input type="file" multiple hidden accept="image/*,application/pdf,.pdf" data-attach="behandlungen:${h.id}"></label>${h.altAbgerechnet&&!h.rechnungId?'':!h.rechnungId?`<button class="btn sm" data-act="invFromBeh" data-id="${h.id}">${ic('euro',14)} Rechnung erstellen</button>`:`<button class="btn sm ghost" data-inv="${h.rechnungId}">Rechnung ansehen</button>`}${h.folgetermin?`<button class="btn sm ghost" data-new="termine" data-tier="${h.tierId}" data-date="${h.folgetermin}">Folgetermin eintragen</button>`:''}</div></div></details>`}
 
 /* ============ Besitzer ============ */
 function vKunde(id){const b=get('besitzer',id);if(!b)return notFound();const ts=tiereVon(id);const rs=db.rechnungen.filter(r=>r.besitzerId===id).sort((x,y)=>(y.datum||'').localeCompare(x.datum||''));
- const unbil=db.behandlungen.filter(h=>!h.rechnungId&&ts.some(t=>t.id===h.tierId)&&Number(h.preis)>0);
+ const unbil=db.behandlungen.filter(h=>!h.rechnungId&&!h.altAbgerechnet&&hOwner(h)===id&&hSum(h)>0);
  const kv=(l,v,href)=>v?`<dt>${l}</dt><dd>${href?`<a href="${esc(href)}">${esc(v)}</a>`:esc(v)}</dd>`:'';
- return`<div class="head"><div style="display:flex;gap:16px;align-items:center"><div class="avatar lg">${esc((b.nachname||'?')[0])}</div><div><h1>${esc(bFull(b)||bName(b))}</h1><p>${esc([b.ort,ts.length+' Tier'+(ts.length===1?'':'e')].filter(Boolean).join(' · '))}</p></div></div>
+ return`<div class="head"><div style="display:flex;gap:16px;align-items:center"><div class="avatar lg">${esc((b.nachname||'?')[0])}</div><div><h1>${esc(bFull(b)||bName(b))}</h1><p>${b.kundennr?'Kd.-Nr. <b>'+esc(b.kundennr)+'</b> · ':''}${esc([b.ort,ts.length+' Tier'+(ts.length===1?'':'e')].filter(Boolean).join(' · '))}</p></div></div>
  <div class="actions"><button class="btn primary" data-new="tiere" data-besitzer="${b.id}">${ic('plus',16)} Tier hinzufügen</button><button class="btn" data-new="rechnungen" data-besitzer="${b.id}">${ic('euro',16)} Rechnung</button><button class="btn" data-edit="besitzer:${b.id}">${ic('edit',16)} Bearbeiten</button></div></div>
  <div class="grid2"><div class="stack-v">
   <div class="card"><h2>Kontakt</h2><dl class="kv">${kv('Telefon',b.telefon,b.telefon&&'tel:'+b.telefon.replace(/\s/g,''))}${kv('Mobil',b.mobil,b.mobil&&'tel:'+b.mobil.replace(/\s/g,''))}${kv('E-Mail',b.email,b.email&&'mailto:'+b.email)}${kv('Adresse',[b.strasse,[b.plz,b.ort].filter(Boolean).join(' ')].filter(Boolean).join('\n'))}</dl>${b.notizen?`<p style="white-space:pre-wrap;margin:12px 0 0">${esc(b.notizen)}</p>`:''}</div>
   ${attCard('besitzer',b)}</div>
  <div class="stack-v"><div class="card"><h2>Tiere</h2>${ts.length?`<div class="list">${ts.map(t=>`<div class="li" data-go="tier-${t.id}"><div class="avatar">${esc(tName(t)[0]||'?')}</div><div class="grow"><b>${esc(tName(t))}</b>${t.verstorben?' <span class="tag grey">inaktiv</span>':''}<div class="small muted">${esc([t.art,t.rasse,alter(t.geburtsdatum)].filter(Boolean).join(' · '))}</div></div><span class="muted small">${behVon(t.id).length} Beh.</span></div>`).join('')}</div>`:'<p class="muted" style="margin:0">Noch keine Tiere.</p>'}</div>
-  <div class="card"><div class="ch"><h2>Rechnungen</h2>${unbil.length?`<button class="btn sm primary" data-act="invFromOwner" data-id="${b.id}">${unbil.length} Behandlung(en) abrechnen · ${eur(unbil.reduce((s,h)=>s+Number(h.preis),0))}</button>`:''}</div>${rs.length?`<div class="list">${rs.map(r=>`<div class="li" data-inv="${r.id}"><div class="grow"><b>${esc(r.nr)}</b> <span class="muted small">${esc(fmtD(r.datum))}</span></div><b>${eur(invTotal(r).brutto)}</b>${statusTag(r)}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">Keine Rechnungen.</p>'}</div>
- </div></div>`}
+  <div class="card"><div class="ch"><h2>Rechnungen</h2>${unbil.length?`<button class="btn sm primary" data-act="invFromOwner" data-id="${b.id}">${unbil.length} Behandlung(en) abrechnen · ${eur(unbil.reduce((s,h)=>s+hSum(h),0))}</button>`:''}</div>${rs.length?`<div class="list">${rs.map(r=>`<div class="li" data-inv="${r.id}"><div class="grow"><b>${esc(r.nr)}</b> <span class="muted small">${esc(fmtD(r.datum))}</span></div><b>${eur(invTotal(r).brutto)}</b>${statusTag(r)}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">Keine Rechnungen.</p>'}</div>
+ </div></div>${kundeHistory(id)}`}
+let histAll=false;
+function kundeHistory(id){const hs=db.behandlungen.filter(h=>hOwner(h)===id).sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));if(!hs.length)return'';const sum=hs.reduce((s,h)=>s+hSum(h),0);const show=histAll?hs:hs.slice(0,25);
+ return`<div class="card" style="margin-top:18px"><div class="ch"><h2>Behandlungshistorie</h2><span class="muted small">${hs.length} Behandlungen · ${eur(sum)}</span></div><div class="timeline">${show.map(h=>behItem(h,false,true)).join('')}</div>${hs.length>show.length?`<button class="btn sm" data-act="histAll">Alle ${hs.length} anzeigen</button>`:''}</div>`}
 const notFound=()=>`<div class="card empty">Eintrag nicht gefunden. <a href="#dash">Zur Übersicht</a></div>`;
 
 /* ============ Termine ============ */
@@ -595,9 +618,9 @@ function vRechnungen(){let rs=[...db.rechnungen];if(invFilter!=='alle')rs=rs.fil
 const nextNr=()=>new Date().getFullYear()+'-'+String(db.einstellungen.naechsteNr||1).padStart(3,'0');
 function openInvoice(id,defs={}){
  const isNew=!id;const old=id&&get('rechnungen',id);
- const r=isNew?{nr:nextNr(),datum:today(),status:'offen',positionen:[{text:'',menge:1,preis:''}],ku:db.einstellungen.kleinunternehmer,mwst:db.einstellungen.mwst,...defs}:JSON.parse(JSON.stringify(old));
+ const r=isNew?{nr:nextNrFor(defs.besitzerId),datum:today(),status:'offen',positionen:[{text:'',menge:1,preis:''}],ku:db.einstellungen.kleinunternehmer,mwst:db.einstellungen.mwst,...defs}:JSON.parse(JSON.stringify(old));
  const tOpts=bid=>`<option value="">– ohne –</option>`+db.tiere.filter(t=>!bid||t.besitzerId===bid).map(t=>`<option value="${t.id}"${t.id===r.tierId?' selected':''}>${esc(tName(t))}</option>`).join('');
- const posRow=p=>`<tr><td style="width:60%"><input class="pt" value="${esc(p.text)}" placeholder="Leistung, z. B. Akupunktur 45 Min."></td><td style="width:12%"><input class="pm" inputmode="decimal" value="${esc(String(p.menge??1).replace('.',','))}"></td><td style="width:18%"><input class="pp" inputmode="decimal" value="${esc(p.preis===''||p.preis==null?'':String(p.preis).replace('.',','))}" placeholder="0,00"></td><td><button type="button" class="icon-btn" data-act="delpos">${ic('x',16)}</button></td></tr>`;
+ const posRow=posRowHTML;
  modal(`<form id="ifrm" class="mcard" novalidate><div class="mh"><h2>${isNew?'Neue Rechnung':'Rechnung '+esc(r.nr)}</h2><button type="button" class="icon-btn" data-act="close">${ic('x')}</button></div>
  <div class="mb"><div class="fgrid">
   <div class="fld w2"><label>Empfänger (Besitzer) *</label><select name="besitzerId"><option value="">– bitte wählen –</option>${refOptions('besitzer').map(([i,l])=>`<option value="${esc(i)}"${i===r.besitzerId?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
@@ -617,11 +640,12 @@ function openInvoice(id,defs={}){
  const collect=()=>({...r,besitzerId:fm.elements.besitzerId.value,tierId:fm.elements.tierId.value,nr:fm.elements.nr.value.trim(),datum:fm.elements.datum.value,status:fm.elements.status.value,bezahltAm:fm.elements.bezahltAm.value,notiz:fm.elements.notiz.value.trim(),positionen:readPos()});
  const upd=()=>{const t=invTotal(collect());$('#tots').innerHTML=t.ku?`<span class="g">Gesamt</span><span class="g">${eur(t.brutto)}</span>`:`<span>Netto</span><span>${eur(t.net)}</span><span>USt ${t.rate} %</span><span>${eur(t.st)}</span><span class="g">Gesamt</span><span class="g">${eur(t.brutto)}</span>`};
  upd();fm.addEventListener('input',upd);
- fm.elements.besitzerId.onchange=()=>{fm.elements.tierId.innerHTML=tOpts(fm.elements.besitzerId.value)};
+ let nrTouched=false;fm.elements.nr.addEventListener('input',()=>nrTouched=true);
+ fm.elements.besitzerId.onchange=()=>{fm.elements.tierId.innerHTML=tOpts(fm.elements.besitzerId.value);if(isNew&&!nrTouched)fm.elements.nr.value=nextNrFor(fm.elements.besitzerId.value)};
  fm.elements.status.onchange=()=>{if(fm.elements.status.value==='bezahlt'&&!fm.elements.bezahltAm.value)fm.elements.bezahltAm.value=today()};
  fm.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='addpos'){$('#posb').insertAdjacentHTML('beforeend',posRow({text:'',menge:1,preis:''}));$('#posb tr:last-child .pt').focus()}if(a.dataset.act==='delpos'){a.closest('tr').remove();upd()}});
  const store=()=>{const d=collect();if(!d.besitzerId){toast('Bitte Empfänger wählen');return null}if(!d.positionen.length){toast('Bitte mindestens eine Leistung eintragen');return null}
-  let rec;if(isNew){rec={...d,id:uid(),erstellt:new Date().toISOString()};delete rec.behIds;db.rechnungen.push(rec);db.einstellungen.naechsteNr=(Number(db.einstellungen.naechsteNr)||1)+1;(defs.behIds||[]).forEach(hid=>{const h=get('behandlungen',hid);if(h)h.rechnungId=rec.id})}else rec=Object.assign(old,d);
+  let rec;if(isNew){rec={...d,id:uid(),erstellt:new Date().toISOString()};delete rec.behIds;db.rechnungen.push(rec);if(!get('besitzer',rec.besitzerId)?.kundennr)db.einstellungen.naechsteNr=(Number(db.einstellungen.naechsteNr)||1)+1;(defs.behIds||[]).forEach(hid=>{const h=get('behandlungen',hid);if(h)h.rechnungId=rec.id})}else rec=Object.assign(old,d);
   save();return rec};
  fm.onsubmit=e=>{e.preventDefault();if(store()){closeModal();toast('Rechnung gespeichert');render()}};
  $('#iprint').onclick=()=>{const rec=store();if(rec){closeModal();render();saveFile(invoicePdf(rec))}};
@@ -636,16 +660,18 @@ function printInvoice(r){const s=db.einstellungen,b=get('besitzer',r.besitzerId)
  <p>${r.status==='bezahlt'?'Betrag dankend erhalten'+(r.bezahltAm?' am '+esc(fmtD(r.bezahltAm)):'')+'.':`Bitte überweisen Sie den Betrag innerhalb von ${esc(s.zahlungsziel||14)} Tagen unter Angabe der Rechnungsnummer.`}</p>${r.notiz?`<p style="white-space:pre-wrap">${esc(r.notiz)}</p>`:''}
  <footer><div>${esc(s.praxisName||'')}<br>${esc(s.inhaber||'')}</div><div>${s.bank?esc(s.bank)+'<br>':''}${s.iban?'IBAN '+esc(s.iban):''}${s.bic?'<br>BIC '+esc(s.bic):''}</div><div>${s.steuernr?'Steuernr. '+esc(s.steuernr):''}${s.web?'<br>'+esc(s.web):''}</div></footer></div>`;
  document.body.classList.add('print-inv');try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('print-inv'),800)}
-function invFromBehs(hs){if(!hs.length)return;const t0=get('tiere',hs[0].tierId);const multi=new Set(hs.map(h=>h.tierId)).size>1;
- openInvoice(null,{besitzerId:t0?.besitzerId||'',tierId:multi?'':t0?.id||'',behIds:hs.map(h=>h.id),positionen:hs.map(h=>{const t=get('tiere',h.tierId);return{text:`${fmtD(h.datum)} – ${h.therapieart||'Behandlung'}${h.anlass?': '+h.anlass:''}${multi||1?' ('+tName(t)+')':''}${h.dauer?', '+h.dauer+' Min.':''}`,menge:1,preis:num(h.preis)}})})}
+function invFromBehs(hs){hs=hs.filter(Boolean);if(!hs.length)return;const bid=hOwner(hs[0]);const multi=new Set(hs.map(h=>h.tierId||'')).size>1;const pos=[];
+ hs.forEach(h=>{const t=get('tiere',h.tierId);const ps=(h.positionen&&h.positionen.length)?h.positionen:[{text:h.therapieart||h.anlass||'Behandlung',menge:1,preis:num(h.preis)}];ps.forEach(p=>pos.push({text:`${fmtD(h.datum)} – ${p.text}${t?' ('+tName(t)+')':''}`,menge:p.menge,preis:p.preis}))});
+ openInvoice(null,{besitzerId:bid||'',tierId:multi?'':(hs[0].tierId||''),behIds:hs.map(h=>h.id),positionen:pos})}
 
 /* ============ Import (Ninox / Numbers) ============ */
-const GROUPS={b:['besitzer','Besitzer'],t:['tiere','Tier'],h:['behandlungen','Behandlung'],m:['termine','Termin']};
-const TARGETS={besitzer:{g:['b'],l:'Besitzer',d:'Kundenliste, Adressen'},tiere:{g:['t','b'],l:'Patienten (Tiere)',d:'Tiere, gern mit Besitzerspalten'},behandlungen:{g:['h','t','b'],l:'Behandlungen',d:'Verlauf mit Tiername/Besitzer'},termine:{g:['m','t','b'],l:'Termine',d:'Datum, Uhrzeit, Tier'}};
-const gFields=g=>{let fs=fields(GROUPS[g][0]).filter(x=>x.t!=='links'&&x.t!=='ref');if(g==='b')fs=[{k:'vollname',l:'Name komplett (wird getrennt)'},...fs];return[...fs,{k:'_pfad',l:'Datei-/Ordnerpfad (Verknüpfung)'}]};
-const SYN={'b.anrede':['anrede'],'b.vorname':['vorname','besitzer vorname','halter vorname','kunde vorname'],'b.nachname':['nachname','familienname','zuname','besitzer nachname','halter nachname','kunde nachname','firma'],'b.vollname':['besitzer','halter','tierhalter','eigentümer','eigentuemer','kunde','kundin','kundenname','besitzername','name besitzer','besitzer name','name'],'b.telefon':['telefon','tel','telefonnummer','festnetz','phone','telefon privat'],'b.mobil':['mobil','handy','mobilnummer','mobiltelefon','handynummer'],'b.email':['email','e mail','mail','emailadresse','e mail adresse'],'b.strasse':['straße','strasse','adresse','anschrift','str','straße und hausnummer','strasse nr'],'b.plz':['plz','postleitzahl'],'b.ort':['ort','stadt','wohnort'],'b.notizen':['besitzer notizen','notizen besitzer','bemerkung besitzer'],
+const GROUPS={b:['besitzer','Besitzer'],t:['tiere','Tier'],p:['','Position'],h:['behandlungen','Behandlung'],m:['termine','Termin']};
+const PFIELDS=[{k:'text',l:'Leistung / Position'},{k:'menge',l:'Menge',t:'number'},{k:'einzelpreis',l:'Einzelpreis',t:'number'},{k:'betrag',l:'Betrag (Menge × Preis)',t:'number'},{k:'rechnungsnr',l:'Rechnungsnummer'},{k:'status',l:'Bezahlt? / Rechnungsstatus'}];
+const TARGETS={besitzer:{g:['b'],l:'Besitzer',d:'Kundenliste mit Kundennummer'},tiere:{g:['t','b'],l:'Patienten (Tiere)',d:'Tiere mit Kundennummer'},positionen:{g:['p','h','t','b'],l:'Behandlungspositionen',d:'Einzelpositionen: Kd.-Nr., Datum, Leistung, Preis'},behandlungen:{g:['h','t','b'],l:'Behandlungen',d:'Ein Eintrag pro Behandlung'},termine:{g:['m','t','b'],l:'Termine',d:'Datum, Uhrzeit, Tier'}};
+const gFields=g=>{if(g==='p')return PFIELDS;let fs=fields(GROUPS[g][0]).filter(x=>x.t!=='links'&&x.t!=='ref'&&x.t!=='positions');if(g==='h')fs=[...fs,{k:'preis',l:'Honorar (gesamt)',t:'number'}];if(g==='b')fs=[{k:'vollname',l:'Name komplett (wird getrennt)'},...fs];return[...fs,{k:'_pfad',l:'Datei-/Ordnerpfad (Verknüpfung)'}]};
+const SYN={'b.kundennr':['kundennummer','kundennr','kunden nr','kd nr','kdnr','knr','kunden id','kundenid','kunde nr','kunden nummer','kd nummer'],'p.text':['position','positionen','leistung','leistungen','artikel','bezeichnung','beschreibung','leistungstext','text','positionstext','leistungsbezeichnung'],'p.menge':['menge','anzahl','anz','stück','stk','einheiten'],'p.einzelpreis':['einzelpreis','preis','ep','stückpreis','preis pro einheit','e preis'],'p.betrag':['betrag','gesamt','summe','gesamtpreis','total','brutto','gesamtbetrag','netto'],'p.rechnungsnr':['rechnungsnummer','rechnungsnr','rechnung','re nr','renr','rechnungs nr','rg nr','rgnr','belegnummer','beleg nr','beleg'],'p.status':['bezahlt','zahlungsstatus','rechnungsstatus','bezahlt am'],'b.anrede':['anrede'],'b.vorname':['vorname','besitzer vorname','halter vorname','kunde vorname'],'b.nachname':['nachname','familienname','zuname','besitzer nachname','halter nachname','kunde nachname','firma'],'b.vollname':['besitzer','halter','tierhalter','eigentümer','eigentuemer','kunde','kundin','kundenname','besitzername','name besitzer','besitzer name','name'],'b.telefon':['telefon','tel','telefonnummer','festnetz','phone','telefon privat'],'b.mobil':['mobil','handy','mobilnummer','mobiltelefon','handynummer'],'b.email':['email','e mail','mail','emailadresse','e mail adresse'],'b.strasse':['straße','strasse','adresse','anschrift','str','straße und hausnummer','strasse nr'],'b.plz':['plz','postleitzahl'],'b.ort':['ort','stadt','wohnort'],'b.notizen':['besitzer notizen','notizen besitzer','bemerkung besitzer'],
 't.name':['tiername','tier','name tier','patient','patientenname','name des tieres','tier name','name'],'t.art':['tierart','art','spezies','gattung'],'t.rasse':['rasse'],'t.geschlecht':['geschlecht','sex'],'t.geburtsdatum':['geburtsdatum','geboren','geb','geburtstag','geb datum','geburtsjahr'],'t.gewicht':['gewicht','gewicht kg','kg'],'t.farbe':['farbe','fellfarbe'],'t.chip':['chip','chipnummer','transponder','chip nr','transpondernummer','chip nummer'],'t.haustierarzt':['tierarzt','haustierarzt'],'t.allergien':['allergien','allergie','unverträglichkeiten'],'t.vorerkrankungen':['vorerkrankungen','vorgeschichte','krankengeschichte','erkrankungen'],'t.medikation':['medikation','medikamente'],'t.fuetterung':['fütterung','futter','ernährung'],'t.haltung':['haltung'],'t.notizen':['notizen','bemerkung','bemerkungen','notiz','info','kommentar'],'t.verstorben':['verstorben','inaktiv'],
-'h.datum':['datum','behandlungsdatum','behandlung am'],'h.anlass':['anlass','grund','vorstellungsgrund','beschwerden','problem','betreff','titel'],'h.anamnese':['anamnese'],'h.befund':['befund','befunde','untersuchung'],'h.diagnose':['diagnose','einschätzung'],'h.therapieart':['therapieform','therapieart','methode','behandlungsart'],'h.therapie':['therapie','maßnahmen','behandlung'],'h.mittel':['mittel','arznei','dosierung','mittel dosierung','präparat','globuli'],'h.empfehlung':['empfehlung','empfehlungen'],'h.folgetermin':['folgetermin','wiedervorstellung','nächster termin'],'h.dauer':['dauer','minuten'],'h.preis':['preis','honorar','betrag','kosten','summe'],'h.notizen':['notizen','bemerkung','notiz'],
+'h.datum':['datum','behandlungsdatum','behandlung am','leistungsdatum'],'h.anlass':['anlass','grund','vorstellungsgrund','beschwerden','problem','betreff','titel'],'h.anamnese':['anamnese'],'h.befund':['befund','befunde','untersuchung'],'h.diagnose':['diagnose','einschätzung'],'h.therapieart':['therapieform','therapieart','methode','behandlungsart'],'h.therapie':['therapie','maßnahmen','behandlung'],'h.mittel':['mittel','arznei','dosierung','mittel dosierung','präparat','globuli'],'h.empfehlung':['empfehlung','empfehlungen'],'h.folgetermin':['folgetermin','wiedervorstellung','nächster termin'],'h.dauer':['dauer','minuten'],'h.preis':['preis','honorar','betrag','kosten','summe'],'h.notizen':['notizen','bemerkung','notiz'],
 't._pfad':['ordner','pfad','dateipfad','ordnerpfad','dateien','akte','ordner tier'],'b._pfad':['ordner','pfad','ordner besitzer','kundenordner'],'h._pfad':['datei','dateien','dokument','anhang'],'m.datum':['datum','termin','termindatum'],'m.uhrzeit':['uhrzeit','zeit','beginn','von'],'m.dauer':['dauer','minuten'],'m.art':['art','terminart','typ'],'m.ort':['ort','wo'],'m.status':['status'],'m.titel':['titel','betreff'],'m.notiz':['notiz','notizen','bemerkung']};
 const normH=h=>ci(h).replace(/[_\-.:/()]+/g,' ').replace(/\s+/g,' ').trim();
 let IMP=null,lastSnap=null;
@@ -656,6 +682,7 @@ function autoMap(headers,target){const groups=TARGETS[target].g;const used=new S
  for(const pass of [0,1])for(const g of groups)for(const fd of gFields(g)){const key=g+'.'+fd.k;if(used.has(key))continue;const syn=(SYN[key]||[]).concat(normH(fd.l));if(pass===0?syn.includes(n):syn.some(s=>s.length>=5&&n.includes(s))){used.add(key);return key}}
  return''})}
 function guessTarget(h){const n=h.map(normH);const has=k=>n.some(x=>(SYN[k]||[]).includes(x));
+ if(['p.text','p.einzelpreis','p.menge','p.rechnungsnr'].some(has)&&!['h.anamnese','h.befund'].some(has))return'positionen';
  if(['h.anamnese','h.befund','h.therapie','h.mittel','h.diagnose','h.anlass'].some(has))return'behandlungen';if(has('m.uhrzeit'))return'termine';if(['t.name','t.art','t.rasse','t.chip'].some(k=>has(k)&&!(k==='t.name'&&n.includes('name')&&!n.some(x=>['tiername','tier','patient'].includes(x)))))return'tiere';return'besitzer'}
 function normDate(v){v=String(v).trim();let m;if(m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v))return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;if(m=/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})/.exec(v)){let y=m[3];if(y.length===2)y=(+y>40?'19':'20')+y;return`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}if(/^\d{4}$/.test(v))return v+'-01-01';return v}
 function normNum(v){let s=String(v).replace(/[€\s]|kg|eur|min\.?/gi,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?'':n}
@@ -668,21 +695,36 @@ function conv(g,k,v){if(k==='_pfad'||k==='vollname')return v;const fd=gFields(g)
 function fillEmpty(rec,o){let ch=false;for(const[k,v]of Object.entries(o)){if(k.startsWith('_')||v===''||v==null)continue;if(rec[k]===''||rec[k]==null){rec[k]=v;ch=true}}return ch}
 function addPfad(rec,p,label){if(!p)return;rec.links=rec.links||[];if(!rec.links.some(l=>l.pfad===p))rec.links.push({label,pfad:p})}
 function runImport(){
- lastSnap=JSON.stringify(db);const{rows,headers,map,target,opt}=IMP;const st={bN:0,bE:0,tN:0,tE:0,hN:0,mN:0,skip:0,dup:0};const src=IMP.quelle?' ('+IMP.quelle+')':'';
- for(const row of rows){const o={b:{},t:{},h:{},m:{}};const extra=[];
+ lastSnap=JSON.stringify(db);const{rows,headers,map,target,opt}=IMP;if(opt.alt===undefined)opt.alt=true;const st={bN:0,bE:0,tN:0,tE:0,hN:0,pN:0,rN:0,mN:0,skip:0,dup:0};const src=IMP.quelle?' ('+IMP.quelle+')':'';
+ for(const row of rows){const o={b:{},t:{},p:{},h:{},m:{}};const extra=[];
   headers.forEach((h,i)=>{const v=String(row[i]??'').trim();if(!v)return;const mp=map[i];if(!mp){if(opt.rest)extra.push(h+': '+v);return}const[g,k]=mp.split('.');if(k==='notizen'&&o[g][k])o[g][k]+='\n'+v;else o[g][k]=conv(g,k,v)});
   if(o.b.vollname){const v=o.b.vollname;if(v.includes(',')){const[a,b]=v.split(',');o.b.nachname??=a.trim();o.b.vorname??=b.trim()}else{const p=v.trim().split(/\s+/);if(['frau','herr','familie'].includes(ci(p[0]))){o.b.anrede??=p.shift().replace(/^./,c=>c.toUpperCase())}o.b.nachname??=p.pop()||'';o.b.vorname??=p.join(' ')}delete o.b.vollname}
-  let bes=null;
-  if(o.b.nachname||o.b.vorname||o.b.email){const em=ci(o.b.email);bes=db.besitzer.find(b=>em&&ci(b.email)===em)||db.besitzer.find(b=>ci(b.nachname)===ci(o.b.nachname)&&(ci(b.vorname)===ci(o.b.vorname)||!o.b.vorname||!b.vorname));
-   if(bes){if(fillEmpty(bes,o.b))st.bE++}else{bes={id:uid(),erstellt:new Date().toISOString(),...o.b};delete bes._pfad;if(!bes.nachname)bes.nachname=bes.vorname||'(unbekannt)';db.besitzer.push(bes);st.bN++}
+  let bes=null;const kn=normKn(o.b.kundennr);
+  if(o.b.nachname||o.b.vorname||o.b.email||kn){const em=ci(o.b.email);const free=b=>!kn||!b.kundennr;
+   bes=(kn&&db.besitzer.find(b=>normKn(b.kundennr)===kn))||db.besitzer.find(b=>free(b)&&em&&ci(b.email)===em)||(o.b.nachname?db.besitzer.find(b=>free(b)&&ci(b.nachname)===ci(o.b.nachname)&&(ci(b.vorname)===ci(o.b.vorname)||!o.b.vorname||!b.vorname)):null);
+   if(bes){if(bes._platzhalter&&o.b.nachname){bes.nachname=o.b.nachname;if(o.b.vorname)bes.vorname=o.b.vorname;delete bes._platzhalter}if(fillEmpty(bes,o.b))st.bE++}
+   else{bes={id:uid(),erstellt:new Date().toISOString(),...o.b};delete bes._pfad;if(!bes.nachname){if(!bes.vorname&&kn){bes.nachname='Kunde '+o.b.kundennr;bes._platzhalter=true}else bes.nachname=bes.vorname||'(unbekannt)'}db.besitzer.push(bes);st.bN++}
    addPfad(bes,o.b._pfad,'Ordner'+src)}
   let tier=null;
   if(o.t.name){const ch=ci(o.t.chip);tier=db.tiere.find(t=>ch&&ci(t.chip)===ch)||db.tiere.find(t=>ci(t.name)===ci(o.t.name)&&(bes?t.besitzerId===bes.id:true));
    if(tier){if(fillEmpty(tier,o.t))st.tE++;if(!tier.besitzerId&&bes)tier.besitzerId=bes.id}else{tier={id:uid(),erstellt:new Date().toISOString(),...o.t,besitzerId:bes?.id||''};delete tier._pfad;db.tiere.push(tier);st.tN++}
    addPfad(tier,o.t._pfad,'Ordner'+src)}
   let prim=target==='besitzer'?bes:target==='tiere'?tier:null;
-  if(target==='behandlungen'){if(!tier){st.skip++;continue}const d=o.h.datum||'';if(db.behandlungen.some(h=>h.tierId===tier.id&&h.datum===d&&ci(h.anlass)===ci(o.h.anlass))){st.dup++;continue}
-   prim={id:uid(),erstellt:new Date().toISOString(),...o.h,tierId:tier.id,anlass:o.h.anlass||o.h.therapieart||'Behandlung'};delete prim._pfad;addPfad(prim,o.h._pfad,'Datei'+src);db.behandlungen.push(prim);st.hN++}
+  if(target==='positionen'){const p=o.p;const text=p.text||o.h.anlass||o.h.therapieart||'';const has=v=>v!==undefined&&v!=='';
+   if(!text&&!has(p.einzelpreis)&&!has(p.betrag)){st.skip++;continue}const bid=tier?tier.besitzerId:bes?.id;if(!bid){st.skip++;continue}
+   let tid=tier?.id||'';if(!tid){const ts=tiereVon(bid);if(ts.length===1)tid=ts[0].id}
+   const menge=has(p.menge)?p.menge:1;let ep=p.einzelpreis;if(!has(ep))ep=has(p.betrag)?(menge?Math.round(p.betrag/menge*100)/100:p.betrag):'';
+   const datum=o.h.datum||'';const rnr=String(p.rechnungsnr||'').trim();const pos={text:text||'Leistung',menge,preis:ep};
+   let h=db.behandlungen.find(x=>(x.tierId||'')===tid&&hOwner(x)===bid&&(x.datum||'')===datum&&(x.rechnungNrAlt||'')===rnr);
+   if(h&&(h.positionen||[]).some(q=>ci(q.text)===ci(pos.text)&&Number(q.menge)===Number(pos.menge)&&Number(q.preis||0)===Number(pos.preis||0))){st.dup++;continue}
+   if(!h){h={id:uid(),erstellt:new Date().toISOString(),...o.h,datum,tierId:tid,besitzerId:bid,anlass:o.h.anlass||text||'Behandlung',positionen:[],rechnungNrAlt:rnr,importiert:true};if(!rnr&&opt.alt)h.altAbgerechnet=true;delete h._pfad;delete h.preis;db.behandlungen.push(h);st.hN++}
+   if(!Array.isArray(h.positionen))migrateBeh(h);h.positionen.push(pos);st.pN++;
+   if(rnr){let inv=db.rechnungen.find(r=>String(r.nr).trim()===rnr);
+    if(!inv){inv={id:uid(),erstellt:new Date().toISOString(),nr:rnr,datum,besitzerId:bid,tierId:tid,status:has(p.status)?normStatus(p.status):'bezahlt',positionen:[],ku:db.einstellungen.kleinunternehmer,mwst:db.einstellungen.mwst,importiert:true};if(has(p.status)&&/\d/.test(p.status))inv.bezahltAm=normDate(p.status);db.rechnungen.push(inv);st.rN++}
+    inv.positionen.push({text:(datum?fmtD(datum)+' – ':'')+pos.text,menge:pos.menge,preis:pos.preis});h.rechnungId=inv.id;if(!inv.datum||datum>inv.datum)inv.datum=datum}
+   prim=h}
+  if(target==='behandlungen'){if(!tier&&!bes){st.skip++;continue}let tid=tier?.id||'';const bid=tier?tier.besitzerId:bes.id;if(!tid){const ts=tiereVon(bid);if(ts.length===1)tid=ts[0].id}const d=o.h.datum||'';if(db.behandlungen.some(h=>(h.tierId||'')===tid&&hOwner(h)===bid&&h.datum===d&&ci(h.anlass)===ci(o.h.anlass))){st.dup++;continue}
+   prim={id:uid(),erstellt:new Date().toISOString(),...o.h,tierId:tid,besitzerId:bid,anlass:o.h.anlass||o.h.therapieart||'Behandlung'};delete prim._pfad;addPfad(prim,o.h._pfad,'Datei'+src);db.behandlungen.push(prim);st.hN++}
   if(target==='termine'){if(!o.m.datum){st.skip++;continue}if(db.termine.some(m=>m.datum===o.m.datum&&m.uhrzeit===(o.m.uhrzeit||'')&&m.tierId===(tier?.id||''))){st.dup++;continue}
    prim={id:uid(),art:'Behandlung',ort:'Praxis',status:o.m.datum<today()?'erledigt':'geplant',dauer:60,...o.m,uhrzeit:o.m.uhrzeit||'09:00',tierId:tier?.id||''};delete prim._pfad;db.termine.push(prim);st.mN++}
   if(!prim){st.skip++;continue}
@@ -690,25 +732,25 @@ function runImport(){
  }
  save();IMP.result=st;render();toast('Import abgeschlossen')}
 function vImport(){
- const step1=`<div class="card"><h2>1 · Datei wählen</h2><div class="grid2" style="margin-top:6px"><div><p style="margin:0 0 8px"><b>Aus Numbers (iPad):</b> Tabelle öffnen → <i>•••</i> → <i>Exportieren</i> → <b>CSV</b> → „In Dateien sichern“. Jede Tabelle wird eine eigene CSV-Datei.</p><p style="margin:0"><b>Aus Ninox:</b> jede Tabelle über „Daten exportieren“ als <b>CSV</b> speichern (falls die iPad-App das nicht anbietet: in der Mac-App oder im Browser auf ninox.com) und in iCloud Drive ablegen.</p><p class="hint">Reihenfolge: zuerst Besitzer, dann Tiere, dann Behandlungen. Doppelte Einträge (gleicher Name/E-Mail/Chip) werden zusammengeführt – vorhandene Felder werden nur ergänzt, nie überschrieben.</p></div>
+ const step1=`<div class="card"><h2>1 · Datei wählen</h2><div class="grid2" style="margin-top:6px"><div><p style="margin:0 0 8px"><b>Aus Numbers (iPad):</b> Tabelle öffnen → <i>•••</i> → <i>Exportieren</i> → <b>CSV</b> → „In Dateien sichern“. Jede Tabelle wird eine eigene CSV-Datei.</p><p style="margin:0"><b>Aus Ninox:</b> jede Tabelle über „Daten exportieren“ als <b>CSV</b> speichern (falls die iPad-App das nicht anbietet: in der Mac-App oder im Browser auf ninox.com) und in iCloud Drive ablegen.</p><p class="hint">Reihenfolge: zuerst Besitzer, dann Tiere, dann Behandlungspositionen. Die <b>Kundennummer</b> verbindet alles miteinander. Doppelte Einträge (gleicher Name/E-Mail/Chip) werden zusammengeführt – vorhandene Felder werden nur ergänzt, nie überschrieben.</p></div>
  <label class="drop" id="drop"><input type="file" id="fileIn" accept=".csv,.tsv,.txt,text/csv,text/plain,text/comma-separated-values" hidden>${ic('up',28)}<p style="margin:8px 0 4px"><b>Hier tippen und CSV-Datei auswählen</b></p><span class="muted small">Trennzeichen ; , oder Tab werden erkannt</span></label></div></div>`;
  if(!IMP)return`<div class="head"><div><h1>Daten importieren</h1><p>Ninox und Numbers zusammenführen</p></div></div>${step1}${lastSnap?undoCard():''}`;
  const{headers,rows,map,target,opt}=IMP;const groups=TARGETS[target].g;
  const opts=v=>`<option value="">– nicht übernehmen –</option>`+groups.map(g=>`<optgroup label="${GROUPS[g][1]}">${gFields(g).map(fd=>`<option value="${g}.${fd.k}"${v===g+'.'+fd.k?' selected':''}>${esc(fd.l)}</option>`).join('')}</optgroup>`).join('');
  const r=IMP.result;
  return`<div class="head"><div><h1>Daten importieren</h1><p>${esc(IMP.fileName)} · ${rows.length} Zeilen · ${headers.length} Spalten</p></div><div class="actions"><button class="btn ghost" data-act="impReset">Andere Datei</button></div></div>
- ${r?`<div class="card" style="margin-bottom:18px;border-color:var(--acc)"><h2>Import abgeschlossen</h2><p style="margin:0 0 12px">Besitzer: <b>${r.bN} neu</b>, ${r.bE} ergänzt · Tiere: <b>${r.tN} neu</b>, ${r.tE} ergänzt${r.hN?` · Behandlungen: <b>${r.hN}</b>`:''}${r.mN?` · Termine: <b>${r.mN}</b>`:''}${r.dup?` · ${r.dup} Doppelte übersprungen`:''}${r.skip?` · ${r.skip} Zeilen ohne Zuordnung übersprungen`:''}</p><div class="actions"><button class="btn primary" data-act="impReset">Nächste Datei importieren</button><a class="btn" href="#tiere">Zu den Patienten</a><button class="btn danger ghost" data-act="undo">Import rückgängig machen</button></div></div>`:''}
+ ${r?`<div class="card" style="margin-bottom:18px;border-color:var(--acc)"><h2>Import abgeschlossen</h2><p style="margin:0 0 12px">Besitzer: <b>${r.bN} neu</b>, ${r.bE} ergänzt · Tiere: <b>${r.tN} neu</b>, ${r.tE} ergänzt${r.hN?` · Behandlungen: <b>${r.hN}</b>`:''}${r.pN?` · Positionen: <b>${r.pN}</b>`:''}${r.rN?` · alte Rechnungen: <b>${r.rN}</b>`:''}${r.mN?` · Termine: <b>${r.mN}</b>`:''}${r.dup?` · ${r.dup} Doppelte übersprungen`:''}${r.skip?` · ${r.skip} Zeilen ohne Zuordnung übersprungen`:''}</p><div class="actions"><button class="btn primary" data-act="impReset">Nächste Datei importieren</button><a class="btn" href="#tiere">Zu den Patienten</a><button class="btn danger ghost" data-act="undo">Import rückgängig machen</button></div></div>`:''}
  <div class="card" style="margin-bottom:18px"><h2>2 · Was enthält die Datei?</h2><div class="radios">${Object.entries(TARGETS).map(([k,t])=>`<label class="radio"><input type="radio" name="tgt" value="${k}"${k===target?' checked':''}> <b>${t.l}</b><small>${t.d}</small></label>`).join('')}</div>
- <div class="fgrid" style="margin-top:14px"><div class="fld"><label>Quelle (für Notizen)</label><select id="quelle">${['','Ninox','Numbers','Sonstige'].map(q=>`<option${q===IMP.quelle?' selected':''}>${q}</option>`).join('')}</select></div><div class="fld w2"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="optRest"${opt.rest?' checked':''}> Nicht zugeordnete Spalten als „Spalte: Wert“ in die Notizen übernehmen (nichts geht verloren)</label></div></div></div>
+ <div class="fgrid" style="margin-top:14px"><div class="fld"><label>Quelle (für Notizen)</label><select id="quelle">${['','Ninox','Numbers','Sonstige'].map(q=>`<option${q===IMP.quelle?' selected':''}>${q}</option>`).join('')}</select></div><div class="fld w2"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="optRest"${opt.rest?' checked':''}> Nicht zugeordnete Spalten als „Spalte: Wert“ in die Notizen übernehmen (nichts geht verloren)</label></div>${target==='positionen'?`<div class="fld w3"><label class="chk"><input type="checkbox" id="optAlt"${opt.alt!==false?' checked':''}> Alte Positionen ohne Rechnungsnummer als bereits abgerechnet markieren (erscheinen dann nicht unter „noch nicht abgerechnet“)</label></div>`:''}</div></div>
  <div class="card" style="margin-bottom:18px"><div class="ch"><h2>3 · Spalten zuordnen</h2><span class="muted small">${map.filter(Boolean).length} von ${headers.length} automatisch erkannt – bitte prüfen</span></div>
  <div class="scroll"><table class="map"><thead><tr><th>Spalte in deiner Datei</th><th>Beispielwerte</th><th>Übernehmen als</th></tr></thead><tbody>${headers.map((h,i)=>`<tr><td><b>${esc(h||'(Spalte '+(i+1)+')')}</b></td><td><div class="sample">${esc(rows.slice(0,3).map(r=>r[i]).filter(Boolean).join(' · '))}</div></td><td><select class="inp" data-map="${i}">${opts(map[i])}</select></td></tr>`).join('')}</tbody></table></div></div>
- <div class="card"><div class="ch"><h2>4 · Importieren</h2></div><p class="muted" style="margin:0 0 12px">${target==='behandlungen'?'Behandlungen brauchen eine Spalte „Tier“ (Name), damit sie dem richtigen Patienten zugeordnet werden. Fehlende Tiere und Besitzer werden angelegt.':target==='tiere'?'Enthält die Datei Besitzerspalten, werden Tiere automatisch mit ihrem Besitzer verknüpft – fehlende Besitzer werden angelegt.':'Vorhandene Einträge werden erkannt und nur ergänzt.'}</p><button class="btn primary" data-act="runImport">${ic('up',16)} ${rows.length} Zeilen importieren</button></div>`}
+ <div class="card"><div class="ch"><h2>4 · Importieren</h2></div><p class="muted" style="margin:0 0 12px">${target==='positionen'?'Positionen mit gleicher Kundennummer, gleichem Tier, gleichem Datum und gleicher Rechnungsnummer werden zu einer Behandlung zusammengefasst. Ist eine Rechnungsnummer zugeordnet, wird die alte Rechnung mit angelegt (ohne Status-Spalte gilt sie als bezahlt). Hat ein Kunde nur ein Tier, wird es automatisch zugeordnet – sonst stehen die Positionen beim Kunden unter „Behandlungshistorie“ und können dort einem Tier zugeordnet werden.':target==='behandlungen'?'Behandlungen brauchen eine Spalte „Tier“ (Name), damit sie dem richtigen Patienten zugeordnet werden. Fehlende Tiere und Besitzer werden angelegt.':target==='tiere'?'Enthält die Datei Besitzerspalten, werden Tiere automatisch mit ihrem Besitzer verknüpft – fehlende Besitzer werden angelegt.':'Vorhandene Einträge werden erkannt und nur ergänzt.'}</p><button class="btn primary" data-act="runImport">${ic('up',16)} ${rows.length} Zeilen importieren</button></div>`}
 const undoCard=()=>`<div class="card" style="margin-top:18px"><p style="margin:0 0 10px">Der letzte Import kann noch rückgängig gemacht werden.</p><button class="btn danger ghost" data-act="undo">Letzten Import rückgängig machen</button></div>`;
 function readFile(file){const rd=new FileReader();rd.onload=()=>{let txt=rd.result;if((txt.match(/\uFFFD/g)||[]).length>2){const r2=new FileReader();r2.onload=()=>setImp(file.name,r2.result);r2.readAsText(file,'windows-1252')}else setImp(file.name,txt)};rd.readAsText(file,'utf-8')}
-function setImp(name,txt){const rows=parseCSV(txt);if(rows.length<2){toast('Keine Daten gefunden');return}const headers=rows[0].map(h=>h.trim());const target=guessTarget(headers);IMP={fileName:name,headers,rows:rows.slice(1),target,map:autoMap(headers,target),opt:{rest:true},quelle:/ninox/i.test(name)?'Ninox':/numbers/i.test(name)?'Numbers':''};render()}
+function setImp(name,txt){const rows=parseCSV(txt);if(rows.length<2){toast('Keine Daten gefunden');return}const headers=rows[0].map(h=>h.trim());const target=guessTarget(headers);IMP={fileName:name,headers,rows:rows.slice(1),target,map:autoMap(headers,target),opt:{rest:true,alt:true},quelle:/ninox/i.test(name)?'Ninox':/numbers/i.test(name)?'Numbers':''};render()}
 AFTER.import=()=>{const fi=$('#fileIn');if(fi){fi.onchange=()=>fi.files[0]&&readFile(fi.files[0]);const d=$('#drop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');e.dataTransfer.files[0]&&readFile(e.dataTransfer.files[0])}}
  if(!IMP)return;$$('input[name=tgt]').forEach(r=>r.onchange=()=>{IMP.target=r.value;IMP.map=autoMap(IMP.headers,r.value);IMP.result=null;render()});
- $$('[data-map]').forEach(s=>s.onchange=()=>{IMP.map[+s.dataset.map]=s.value});const q=$('#quelle');q.onchange=()=>IMP.quelle=q.value;$('#optRest').onchange=e=>IMP.opt.rest=e.target.checked};
+ $$('[data-map]').forEach(s=>s.onchange=()=>{IMP.map[+s.dataset.map]=s.value});const q=$('#quelle');q.onchange=()=>IMP.quelle=q.value;$('#optRest').onchange=e=>IMP.opt.rest=e.target.checked;const oa=$('#optAlt');if(oa)oa.onchange=e=>IMP.opt.alt=e.target.checked};
 
 /* ============ Einstellungen & Backup ============ */
 const SET=[['praxisName','Name der Praxis'],['inhaber','Inhaber/in'],['telefon','Telefon'],['strasse','Straße und Nr.'],['plzOrt','PLZ und Ort'],['email','E-Mail'],['web','Website'],['steuernr','Steuernummer'],['bank','Bank'],['iban','IBAN'],['bic','BIC'],['zahlungsziel','Zahlungsziel (Tage)']];
@@ -716,17 +758,17 @@ function vSettings(){const s=db.einstellungen;
  return`<div class="head"><div><h1>Einstellungen</h1><p>Praxisdaten, Rechnungen, Ordner und Datensicherung</p></div></div>
  <div class="grid2"><form class="card" id="sfrm"><h2>Praxisdaten (für Rechnungen)</h2><div class="fgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${SET.map(([k,l])=>`<div class="fld"><label>${l}</label><input name="${k}" value="${esc(s[k])}"></div>`).join('')}
  <div class="fld w2"><label class="chk"><input type="checkbox" name="kleinunternehmer"${s.kleinunternehmer?' checked':''}> Kleinunternehmer nach § 19 UStG (keine Umsatzsteuer)</label></div>
- <div class="fld"><label>USt-Satz (%), falls nicht Kleinunternehmer</label><input name="mwst" inputmode="decimal" value="${esc(s.mwst)}"></div><div class="fld"><label>Nächste Rechnungsnummer</label><input name="naechsteNr" inputmode="numeric" value="${esc(s.naechsteNr)}"></div></div>
+ <div class="fld"><label>USt-Satz (%), falls nicht Kleinunternehmer</label><input name="mwst" inputmode="decimal" value="${esc(s.mwst)}"></div><div class="fld"><label>Nächste Rechnungsnr. (nur Kunden ohne Kd.-Nr.)</label><input name="naechsteNr" inputmode="numeric" value="${esc(s.naechsteNr)}"></div><div class="fld w2"><label>Leistungskatalog – eigene Vorschläge (eine Leistung pro Zeile: Bezeichnung; Preis)</label><textarea name="katalog" rows="6" placeholder="Akupunktur 45 Min.; 65&#10;Homöopathische Anamnese; 90&#10;Hausbesuch Anfahrt; 25">${esc(s.katalog||'')}</textarea><span class="hint">Rechnungsnummern werden automatisch aus der Kundennummer gebildet: 1001-01, 1001-02 … Zusätzlich zum Katalog werden alle bisher verwendeten Leistungen vorgeschlagen.</span></div></div>
  <div class="actions" style="margin-top:14px"><button class="btn primary">${ic('check',16)} Speichern</button></div></form>
  <div class="stack-v"><div class="card"><h2>Datensicherung</h2><p class="muted" style="margin:0 0 10px">Deine Daten liegen nur auf diesem iPad. Sichere sie regelmäßig über „In Dateien sichern“ in iCloud Drive. Das Backup enthält auch alle Fotos und PDFs. Mit derselben Datei kannst du alles auf einem neuen Gerät wiederherstellen.</p><p class="small muted" id="storInfo" style="margin:0 0 12px"></p><div class="actions">${pendingBackup?`<button class="btn primary" data-act="shareBackup">${ic('share',16)} Backup sichern (${(pendingBackup.size/1048576).toFixed(1).replace('.',',')} MB)</button>`:`<button class="btn primary" data-act="backup">${ic('dl',16)} Backup erstellen</button>`}<label class="btn">${ic('up',16)} Backup einlesen<input type="file" id="restoreIn" accept=".json,application/json" hidden></label></div></div>
  <div class="card"><h2>Export für Numbers / Excel</h2><p class="muted" style="margin:0 0 12px">Jede Tabelle als CSV (Semikolon, UTF-8).</p><div class="actions">${['besitzer','tiere','behandlungen','termine','rechnungen'].map(tb=>`<button class="btn sm" data-csv="${tb}">${tb[0].toUpperCase()+tb.slice(1)}</button>`).join('')}</div></div>
  <div class="card"><h2>Beispieldaten & Zurücksetzen</h2><div class="actions"><button class="btn" data-act="demo">Beispieldaten hinzufügen</button><button class="btn danger ghost" data-act="wipe">${ic('trash',16)} Alle Daten löschen</button></div></div></div></div>`}
-AFTER.einstellungen=()=>{storageInfo();$('#sfrm').onsubmit=e=>{e.preventDefault();const fm=e.target;SET.forEach(([k])=>db.einstellungen[k]=fm.elements[k].value.trim());db.einstellungen.kleinunternehmer=fm.elements.kleinunternehmer.checked;db.einstellungen.mwst=num(fm.elements.mwst.value)||19;db.einstellungen.naechsteNr=parseInt(fm.elements.naechsteNr.value)||1;save();render();toast('Einstellungen gespeichert')};
+AFTER.einstellungen=()=>{storageInfo();$('#sfrm').onsubmit=e=>{e.preventDefault();const fm=e.target;SET.forEach(([k])=>db.einstellungen[k]=fm.elements[k].value.trim());db.einstellungen.kleinunternehmer=fm.elements.kleinunternehmer.checked;db.einstellungen.katalog=fm.elements.katalog.value;db.einstellungen.mwst=num(fm.elements.mwst.value)||19;db.einstellungen.naechsteNr=parseInt(fm.elements.naechsteNr.value)||1;save();render();toast('Einstellungen gespeichert')};
  $('#restoreIn').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=async()=>{try{const d=JSON.parse(rd.result);if(!d.besitzer||!d.tiere)throw 0;if(!await confirmBox(`Backup mit ${d.besitzer.length} Besitzern und ${d.tiere.length} Tieren einlesen? Die aktuellen Daten werden ersetzt.`,'Einlesen'))return;lastSnap=JSON.stringify(db);const files=d._dateien||[];delete d._dateien;db=normalize(d);save();try{await FDB.clear();for(const f of files){const blob=await(await fetch(f.data)).blob();await FDB.put({id:f.id,name:f.name,type:f.type,size:f.size,datum:f.datum,blob})}}catch(_){toast('Einige Anhänge konnten nicht wiederhergestellt werden')}for(const k in urlCache)delete urlCache[k];render();toast('Backup eingelesen')}catch(_){toast('Keine gültige Backup-Datei')}};rd.readAsText(fl)}};
 function download(name,content,type){return saveFile(new File([content],name,{type}))}
 function toCSV(tb){const fs=tb==='rechnungen'?null:fields(tb).filter(x=>x.t!=='links');const q=v=>{v=v==null?'':String(v);return/[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  let head,rows;if(tb==='rechnungen'){head=['Nr','Datum','Empfänger','Patient','Netto','USt','Brutto','Status','Bezahlt am','Positionen'];rows=db.rechnungen.map(r=>{const t=invTotal(r);return[r.nr,fmtD(r.datum),bName(get('besitzer',r.besitzerId)),r.tierId?tName(get('tiere',r.tierId)):'',t.net.toFixed(2).replace('.',','),t.st.toFixed(2).replace('.',','),t.brutto.toFixed(2).replace('.',','),r.status,fmtD(r.bezahltAm),r.positionen.map(p=>p.text).join(' | ')]})}
- else{head=fs.map(x=>x.l);if(tb!=='besitzer'&&tb!=='termine'||tb==='termine'){} rows=db[tb].map(r=>fs.map(x=>x.t==='ref'?(x.ref==='besitzer'?bName(get('besitzer',r[x.k])):tName(get('tiere',r[x.k]))):x.t==='date'?fmtD(r[x.k]):x.t==='check'?(r[x.k]?'ja':''):x.t==='number'&&r[x.k]!==''&&r[x.k]!=null?String(r[x.k]).replace('.',','):r[x.k]));
+ else{head=fs.map(x=>x.l);if(tb!=='besitzer'&&tb!=='termine'||tb==='termine'){} rows=db[tb].map(r=>fs.map(x=>x.t==='positions'?(r[x.k]||[]).map(p=>String(p.menge).replace('.',',')+' x '+p.text+' à '+String(p.preis).replace('.',',')).join(' | '):x.t==='ref'?(x.ref==='besitzer'?bName(get('besitzer',r[x.k])):tName(get('tiere',r[x.k]))):x.t==='date'?fmtD(r[x.k]):x.t==='check'?(r[x.k]?'ja':''):x.t==='number'&&r[x.k]!==''&&r[x.k]!=null?String(r[x.k]).replace('.',','):r[x.k]));
   if(tb==='tiere'){head.push('Besitzer Vorname','Besitzer Nachname','Telefon');rows=rows.map((row,i)=>{const b=get('besitzer',db.tiere[i].besitzerId);return[...row,b?.vorname||'',b?.nachname||'',b?.mobil||b?.telefon||'']})}
   head.push('Verknüpfungen');rows=rows.map((row,i)=>[...row,(db[tb][i].links||[]).map(l=>l.pfad).join(' | ')])}
  return'﻿'+[head,...rows].map(r=>r.map(q).join(';')).join('\r\n')}
@@ -783,7 +825,7 @@ class PDF{constructor(){this.pages=[];this.add()}
   let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
   const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${xr}\n%%EOF`;
   const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return b}}
-const GREEN='0.184 0.4 0.314',GREY='0.42 0.45 0.43';
+const GREEN='0.165 0.486 0.769',GREY='0.42 0.45 0.43';
 const safeName=s=>String(s||'').replace(/[\/\\:*?"<>|]+/g,'_').trim()||'Dokument';
 function invoicePdf(r){const s=db.einstellungen,b=get('besitzer',r.besitzerId),t=r.tierId&&get('tiere',r.tierId),tot=invTotal(r);const P=new PDF(),L=56,Rr=539;
  P.text(Rr,790,s.praxisName||'Tierheilpraxis',{size:14,bold:true,align:'right',color:GREEN});
@@ -791,9 +833,9 @@ function invoicePdf(r){const s=db.einstellungen,b=get('besitzer',r.besitzerId),t
  P.text(L,712,[s.praxisName||s.inhaber,s.strasse,s.plzOrt].filter(Boolean).join(' · '),{size:7,color:GREY});P.line(L,708,L+250,708,.4);
  if(b)[bFull(b)||bName(b),b.strasse,[b.plz,b.ort].filter(Boolean).join(' ')].filter(Boolean).forEach((x,i)=>P.text(L,692-i*14,x,{size:11}));
  let y=600;P.text(L,y,'Rechnung',{size:22,bold:true,color:GREEN});y-=22;
- P.text(L,y,'Rechnungsnummer: '+(r.nr||''),{size:10});P.text(Rr,y,'Datum: '+fmtD(r.datum),{size:10,align:'right'});y-=14;
+ P.text(L,y,'Rechnungsnummer: '+(r.nr||''),{size:10});P.text(Rr,y,'Datum: '+fmtD(r.datum),{size:10,align:'right'});y-=14;if(b&&b.kundennr){P.text(L,y,'Kundennummer: '+b.kundennr,{size:10});y-=14}
  if(t){P.text(L,y,'Patient: '+tName(t)+(t.art?' ('+t.art+')':''),{size:10});y-=14}
- y-=18;const head=()=>{P.rect(L,y-6,Rr-L,20,'0.9 0.94 0.91');P.text(L+6,y,'Leistung',{size:9,bold:true});P.text(392,y,'Menge',{size:9,bold:true,align:'right'});P.text(466,y,'Einzelpreis',{size:9,bold:true,align:'right'});P.text(Rr-6,y,'Betrag',{size:9,bold:true,align:'right'});y-=24};head();
+ y-=18;const head=()=>{P.rect(L,y-6,Rr-L,20,'0.89 0.94 0.98');P.text(L+6,y,'Leistung',{size:9,bold:true});P.text(392,y,'Menge',{size:9,bold:true,align:'right'});P.text(466,y,'Einzelpreis',{size:9,bold:true,align:'right'});P.text(Rr-6,y,'Betrag',{size:9,bold:true,align:'right'});y-=24};head();
  for(const p of r.positionen||[]){const lines=P.wrap(p.text,290,10);if(y-lines.length*13<150){P.add();y=780;head()}
   lines.forEach((ln,i)=>P.text(L+6,y-i*13,ln,{size:10}));P.text(392,y,String(p.menge??'').replace('.',','),{size:10,align:'right'});P.text(466,y,eur(p.preis),{size:10,align:'right'});P.text(Rr-6,y,eur((Number(p.menge)||0)*(Number(p.preis)||0)),{size:10,align:'right'});y-=lines.length*13+5;P.line(L,y+7,Rr,y+7,.4);y-=4}
  y-=8;if(!tot.ku){P.text(466,y,'Nettobetrag',{size:10,align:'right'});P.text(Rr-6,y,eur(tot.net),{size:10,align:'right'});y-=14;P.text(466,y,`zzgl. ${tot.rate} % USt`,{size:10,align:'right'});P.text(Rr-6,y,eur(tot.st),{size:10,align:'right'});y-=14}
@@ -821,11 +863,32 @@ function aktePdf(t){const P=new PDF(),L=56,Rr=539,W=Rr-L,b=get('besitzer',t.besi
  P.pages.forEach((pg,i)=>{P.cur=pg;P.text(L,30,'Erstellt am '+fmtD(today()),{size:8,color:GREY});P.text(Rr,30,'Seite '+(i+1)+' von '+P.pages.length,{size:8,align:'right',color:GREY})});
  return new File([P.output()],'Akte '+safeName(tName(t))+'.pdf',{type:'application/pdf'})}
 
+/* ============ Vorschläge bei der Eingabe ============ */
+function leistungen(){const m=new Map();const add=(t,p,w)=>{t=String(t||'').trim();if(!t)return;const k=ci(t);const e=m.get(k)||{text:t,preis:'',n:0};e.n+=w;if(p!==''&&p!=null)e.preis=p;m.set(k,e)};
+ db.behandlungen.forEach(h=>(h.positionen||[]).forEach(p=>add(p.text,p.preis,1)));
+ String(db.einstellungen.katalog||'').split(/\r?\n/).forEach(l=>{const[t,pr]=l.split(';');add(t,num(pr||''),1000)});
+ return[...m.values()].sort((a,b)=>b.n-a.n)}
+function sugSource(kind){if(kind==='anlass'){const m=new Map();db.behandlungen.forEach(h=>{const t=String(h.anlass||'').trim();if(t){const k=ci(t);const e=m.get(k)||{text:t,n:0};e.n++;m.set(k,e)}});return[...m.values()].sort((a,b)=>b.n-a.n)}return leistungen()}
+const sugBox=document.createElement('div');sugBox.id='sugbox';document.body.appendChild(sugBox);let sugInp=null;
+function showSug(inp){sugInp=inp;const q=ci(inp.value).split(/\s+/).filter(Boolean);let it=sugSource(inp.dataset.sug);
+ if(q.length)it=it.filter(e=>{const t=ci(e.text);return q.every(w=>t.includes(w))});it=it.filter(e=>ci(e.text)!==ci(inp.value)).slice(0,8);
+ if(!it.length){sugBox.style.display='none';return}
+ const r=inp.getBoundingClientRect();const w=Math.min(Math.max(r.width,300),window.innerWidth-16);const left=Math.min(r.left,window.innerWidth-w-8);
+ sugBox.style.cssText=`display:block;left:${left}px;top:${r.bottom+4}px;width:${w}px`;
+ sugBox.innerHTML=(q.length?'':'<div class="sh">Häufig verwendet</div>')+it.map((e,i)=>`<button type="button" data-i="${i}"><span>${esc(e.text)}</span>${e.preis!==''&&e.preis!=null&&e.preis!==undefined?`<b>${eur(e.preis)}</b>`:''}</button>`).join('');sugBox._items=it}
+sugBox.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||!sugInp)return;e.preventDefault();const it=sugBox._items[+b.dataset.i];sugInp.value=it.text;
+ const tr=sugInp.closest('tr');if(tr&&it.preis!==''&&it.preis!=null){const pp=tr.querySelector('.pp');if(pp)pp.value=String(it.preis).replace('.',',')}
+ sugBox.style.display='none';sugInp.dispatchEvent(new Event('input',{bubbles:true}))});
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input.sug'))showSug(e.target)});
+document.addEventListener('input',e=>{if(e.isTrusted&&e.target.matches&&e.target.matches('input.sug'))showSug(e.target)});
+document.addEventListener('focusout',e=>{if(e.target===sugInp)setTimeout(()=>{if(document.activeElement!==sugInp)sugBox.style.display='none'},180)});
+$('#modal').addEventListener('scroll',()=>{sugBox.style.display='none'});
+
 /* ============ Beispieldaten ============ */
 function demo(){const D=n=>iso(addDays(n));const mk=(tb,o)=>{const r={id:uid(),erstellt:new Date().toISOString(),...o};db[tb].push(r);return r};
- const b1=mk('besitzer',{anrede:'Frau',vorname:'Sabine',nachname:'Hoffmann',telefon:'0761 123456',mobil:'0171 2345678',email:'s.hoffmann@example.de',strasse:'Lindenweg 4',plz:'79100',ort:'Freiburg'});
- const b2=mk('besitzer',{anrede:'Herr',vorname:'Markus',nachname:'Brenner',mobil:'0160 9876543',email:'brenner@example.de',strasse:'Hofgut Sonnenhalde 1',plz:'79199',ort:'Kirchzarten',notizen:'Stall: Zufahrt über Feldweg, Hof hinten links.'});
- const b3=mk('besitzer',{anrede:'Familie',vorname:'',nachname:'Yilmaz',telefon:'0761 556677',email:'yilmaz@example.de',strasse:'Merianstr. 12',plz:'79098',ort:'Freiburg'});
+ const b1=mk('besitzer',{kundennr:'1001',anrede:'Frau',vorname:'Sabine',nachname:'Hoffmann',telefon:'0761 123456',mobil:'0171 2345678',email:'s.hoffmann@example.de',strasse:'Lindenweg 4',plz:'79100',ort:'Freiburg'});
+ const b2=mk('besitzer',{kundennr:'1002',anrede:'Herr',vorname:'Markus',nachname:'Brenner',mobil:'0160 9876543',email:'brenner@example.de',strasse:'Hofgut Sonnenhalde 1',plz:'79199',ort:'Kirchzarten',notizen:'Stall: Zufahrt über Feldweg, Hof hinten links.'});
+ const b3=mk('besitzer',{kundennr:'1003',anrede:'Familie',vorname:'',nachname:'Yilmaz',telefon:'0761 556677',email:'yilmaz@example.de',strasse:'Merianstr. 12',plz:'79098',ort:'Freiburg'});
  const t1=mk('tiere',{name:'Bella',besitzerId:b1.id,art:'Hund',rasse:'Labrador-Mix',geschlecht:'weiblich kastriert',geburtsdatum:D(-365*9-40),gewicht:28.5,chip:'276098106543210',allergien:'Huhn (Futtermittelallergie)',vorerkrankungen:'Arthrose beide Ellbogen seit 2023',fuetterung:'Pferd + Kartoffel, getreidefrei'});
  const t2=mk('tiere',{name:'Luna',besitzerId:b2.id,art:'Pferd',rasse:'Haflinger',geschlecht:'weiblich',geburtsdatum:D(-365*14),gewicht:480,haltung:'Offenstall mit Paddock',vorerkrankungen:'Sommerekzem'});
  const t3=mk('tiere',{name:'Moritz',besitzerId:b3.id,art:'Katze',rasse:'EKH',geschlecht:'männlich kastriert',geburtsdatum:D(-365*4),gewicht:5.2});
@@ -836,8 +899,8 @@ function demo(){const D=n=>iso(addDays(n));const mk=(tb,o)=>{const r={id:uid(),e
  mk('termine',{tierId:t1.id,datum:D(0),uhrzeit:'10:30',dauer:60,art:'Kontrolle',ort:'Praxis',status:'bestätigt'});
  mk('termine',{tierId:t2.id,datum:D(0),uhrzeit:'15:00',dauer:60,art:'Stallbesuch',ort:'Stall',status:'geplant'});
  mk('termine',{tierId:t4.id,datum:D(2),uhrzeit:'09:00',dauer:45,art:'Erstanamnese',ort:'Praxis',status:'geplant'});
- const r=mk('rechnungen',{nr:nextNr(),datum:D(-20),besitzerId:b1.id,tierId:t1.id,status:'offen',ku:db.einstellungen.kleinunternehmer,mwst:db.einstellungen.mwst,positionen:[{text:fmtD(D(-21))+' – Akupunktur: Lahmheit vorne rechts (Bella), 75 Min.',menge:1,preis:85}]});
- h1.rechnungId=r.id;db.einstellungen.naechsteNr=(Number(db.einstellungen.naechsteNr)||1)+1;
+ const r=mk('rechnungen',{nr:nextNrFor(b1.id),datum:D(-20),besitzerId:b1.id,tierId:t1.id,status:'offen',ku:db.einstellungen.kleinunternehmer,mwst:db.einstellungen.mwst,positionen:[{text:fmtD(D(-21))+' – Akupunktur: Lahmheit vorne rechts (Bella), 75 Min.',menge:1,preis:85}]});
+ h1.rechnungId=r.id;
  save();go('dash');toast('Beispieldaten angelegt – erkennbar an example.de')}
 
 /* ============ Globale Suche ============ */
@@ -869,12 +932,15 @@ document.addEventListener('click',async e=>{
  if(d.csv){return download(d.csv+'-'+today()+'.csv',toCSV(d.csv),'text/csv;charset=utf-8')}
  switch(d.act){
   case'close':return closeModal();
+  case'addpos':{const tb=el.closest('[data-pos]')?.querySelector('tbody');if(tb){tb.insertAdjacentHTML('beforeend',posRowHTML({text:'',menge:1,preis:''}));tb.lastElementChild.querySelector('.pt').focus()}return}
+  case'delpos':{const f=el.closest('form');el.closest('tr').remove();f&&f.dispatchEvent(new Event('input'));return}
   case'addlink':return el.insertAdjacentHTML('beforebegin',linkRow());
   case'dellink':return el.closest('.lrow').remove();
   case'demo':return demo();
   case'print':try{window.print()}catch(_){toast('Drucken hier nicht möglich')}return;
   case'invFromBeh':return invFromBehs([get('behandlungen',d.id)]);
-  case'invFromOwner':{const ids=tiereVon(d.id).map(t=>t.id);return invFromBehs(db.behandlungen.filter(h=>!h.rechnungId&&ids.includes(h.tierId)&&Number(h.preis)>0).sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')))}
+  case'invFromOwner':return invFromBehs(db.behandlungen.filter(h=>!h.rechnungId&&!h.altAbgerechnet&&hOwner(h)===d.id&&hSum(h)>0).sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')));
+  case'histAll':histAll=true;return render();
   case'terDone':{e.stopPropagation();const m=get('termine',d.id);m.status='erledigt';save();render();const t=get('tiere',m.tierId);if(t)toast('Erledigt – Behandlung jetzt dokumentieren?');return}
   case'ics':{e.stopPropagation();const m=get('termine',d.id);return download('termin-'+m.datum+'.ics',icsFor(m),'text/calendar')}
   case'runImport':return runImport();
