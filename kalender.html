@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>In Kalender eintragen</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7fc,#0e151c);--panel:light-dark(#fff,#16202a);--ink:light-dark(#132a3e,#e4eef7);--muted:light-dark(#5b6f82,#93a8bb);--line:light-dark(#dbe6f0,#283847);--acc:light-dark(#2a7cc4,#7cbdf2);--acc-ink:light-dark(#fff,#0a1724)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 18px 32px}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:700 26px/1.15 -apple-system,"SF Pro Display",system-ui,sans-serif;margin:0;letter-spacing:-.015em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 16px}
+.ev{padding:12px 0;border-bottom:1px solid var(--line)}.ev:last-child{border-bottom:0}
+.ev b{display:block}.ev span{color:var(--muted);font-size:14px}
+button{font:inherit;font-weight:600;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:10px 16px}
+button.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-size:17px}
+.hint{color:var(--muted);font-size:14px;margin:0}
+.err{color:#b4532a}
+</style>
+</head>
+<body>
+<main>
+ <h1>In Kalender eintragen</h1>
+ <div class="card" id="list"></div>
+ <button class="primary" id="add">Zum Kalender hinzufügen</button>
+ <button id="dl">Klappt nicht? Kalenderdatei laden</button>
+ <button id="share">Klappt nicht? Über „Teilen“ öffnen</button>
+ <p class="hint">Danach dieses Fenster oben links mit „Fertig“ schließen – du bist dann wieder in der Praxis-App.</p>
+</main>
+<script>
+{
+const p=new URLSearchParams(location.hash.slice(1));
+let ics='';
+try{ics=decodeURIComponent(escape(atob((p.get('ics')||'').replace(/-/g,'+').replace(/_/g,'/'))))}catch(e){}
+const name=(p.get('n')||'Termin').replace(/[\/\\:*?"<>|]+/g,'_');
+const list=document.getElementById('list');
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!ics){list.innerHTML='<p class="err">Keine Termindaten gefunden. Bitte in der Praxis-App erneut auf „In Kalender eintragen“ tippen.</p>';}
+else{
+ const evs=ics.split('BEGIN:VEVENT').slice(1).map(b=>{const g=k=>{const m=new RegExp('^'+k+'[^:]*:(.*)$','m').exec(b);return m?m[1].replace(/\\n/g,' ').replace(/\\([,;\\])/g,'$1'):''};const d=/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/.exec(g('DTSTART'));return{t:g('SUMMARY'),w:d?`${d[3]}.${d[2]}.${d[1]}, ${d[4]}:${d[5]} Uhr`:'',o:g('LOCATION')}});
+ list.innerHTML=evs.map(e=>`<div class="ev"><b>${esc(e.t)}</b><span>${esc(e.w)}${e.o?' · '+esc(e.o):''}</span></div>`).join('')||'<p>1 Termin</p>';
+}
+document.getElementById('add').onclick=()=>{if(ics)location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)};
+document.getElementById('dl').onclick=()=>{if(!ics)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=name+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),3000)};
+document.getElementById('share').onclick=async()=>{if(!ics)return;const f=new File([ics],name+'.ics',{type:'text/calendar'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else document.getElementById('dl').click()}catch(e){}};
+}
+</script>
+</body>
+</html>
