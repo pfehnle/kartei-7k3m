@@ -391,7 +391,7 @@ function normalize(d){const e=emptyDb();for(const k of ['besitzer','tiere','beha
 let storageOK=true;
 function load(){try{const s=localStorage.getItem(KEY);if(s)return normalize(JSON.parse(s))}catch(e){storageOK=false}return emptyDb()}
 let db=load();
-function save(){db.behandlungen.forEach(migrateBeh);db.behandlungen.forEach(syncFolge);try{localStorage.setItem(KEY,JSON.stringify(db));storageOK=true}catch(e){storageOK=false;toast('Speichern im Browser nicht möglich – bitte Backup exportieren')}sideFoot()}
+function save(){db.behandlungen.forEach(migrateBeh);db.behandlungen.forEach(syncFolge);fixInvTiers();try{localStorage.setItem(KEY,JSON.stringify(db));storageOK=true}catch(e){storageOK=false;toast('Speichern im Browser nicht möglich – bitte Backup exportieren')}sideFoot()}
 const get=(tb,id)=>db[tb].find(r=>r.id===id);
 const tiereVon=bid=>db.tiere.filter(t=>t.besitzerId===bid);
 const behVon=tid=>db.behandlungen.filter(h=>h.tierId===tid||(h.mitTiere||[]).includes(tid)).sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));
@@ -421,6 +421,12 @@ const hTiere=h=>[h.tierId,...(h.mitTiere||[])].filter(Boolean).map(id=>tName(get
 const splitNames=s=>String(s||'').split(/\s*(?:,|;|\/|\+|&|\bund\b|\bu\.)\s*/i).map(x=>x.trim()).filter(Boolean);
 const sameIds=(a,b)=>JSON.stringify([...(a||[])].sort())===JSON.stringify([...(b||[])].sort());
 let FORM_LOCK=null;
+function fixInvTiers(){const byInv={};db.behandlungen.forEach(h=>{if(h.rechnungId)(byInv[h.rechnungId]??=[]).push(h)});
+ db.rechnungen.forEach(r=>{const hs=byInv[r.id]||[];(r.positionen||[]).forEach(p=>{if(p.tier)return;let f=null;
+  for(const h of hs){if((h.positionen||[]).some(q=>{const t1=`${fmtD(h.datum)} – ${q.text}`;return p.text===t1||String(p.text).startsWith(t1)})){f=h;break}}
+  if(!f&&hs.length&&new Set(hs.map(hTiere)).size===1)f=hs[0];
+  let name=f&&f.tierId?hTiere(f):'';if(!name&&!hs.length&&r.tierId&&!(r.mitTiere||[]).length)name=tName(get('tiere',r.tierId));
+  if(name&&name!=='–'){p.tier=name;const suf=' ('+name+')';if(String(p.text).endsWith(suf))p.text=p.text.slice(0,-suf.length)}})})}
 function syncFolge(h){if(!h||(!h.tierId&&!h.besitzerId))return;const ft=h.folgeTerminId?get('termine',h.folgeTerminId):null;
  if(h.folgetermin){if(ft){if(ft.datum!==h.folgetermin&&ft.status!=='erledigt')ft.datum=h.folgetermin}
   else if(!h.folgeTerminId&&h.folgetermin>=today()){const m={id:uid(),erstellt:new Date().toISOString(),tierId:h.tierId||'',titel:h.tierId?'':'Folgetermin '+bName(get('besitzer',h.besitzerId)),datum:h.folgetermin,uhrzeit:'',dauer:60,art:'Folgetermin',ort:'Praxis',status:'geplant',notiz:'Folgetermin zur Behandlung vom '+fmtD(h.datum)+(h.anlass?': '+h.anlass:''),behId:h.id};db.termine.push(m);h.folgeTerminId=m.id}}
@@ -594,6 +600,7 @@ let state={v:'dash',id:null};
 function parseHash(){const h=location.hash.slice(1);const [v,id]=h.split('-');const ok=['fahrten','berechnungen','dash','tiere','besitzer','termine','behandlungen','rechnungen','import','einstellungen','tier','kunde'];return{v:ok.includes(v)?v:'dash',id:id||null}}
 function go(v,id){const h=v+(id?'-'+id:'');if(location.hash.slice(1)===h)render();else location.hash=h}
 window.addEventListener('hashchange',()=>{state=parseHash();render();window.scrollTo(0,0)});
+try{if(db.rechnungen.some(r=>(r.positionen||[]).some(p=>!p.tier)))setTimeout(()=>{fixInvTiers();save()},0)}catch(_){}
 function renderNav(){
  const cnt={tiere:db.tiere.filter(t=>!t.verstorben).length,besitzer:db.besitzer.length,termine:db.termine.filter(m=>m.datum>=today()&&m.status!=='abgesagt'&&m.status!=='erledigt').length,rechnungen:db.rechnungen.filter(r=>r.status==='offen').length};
  const act=state.v==='tier'?'tiere':state.v==='kunde'?'besitzer':state.v;
@@ -703,7 +710,7 @@ function vKunde(id){const b=get('besitzer',id);if(!b)return notFound();const ts=
   <div class="card"><h2>Kontakt</h2><dl class="kv">${kv('Kontakt über',b.kontakt?b.kontakt.slice(5):'')}${kv('Tierart-Gruppe',b.nrTierart?b.nrTierart.slice(5):'')}${kv('Telefon',b.telefon,b.telefon&&'tel:'+b.telefon.replace(/\s/g,''))}${kv('Mobil',b.mobil,b.mobil&&'tel:'+b.mobil.replace(/\s/g,''))}${kv('E-Mail',b.email,b.email&&'mailto:'+b.email)}${kv('Adresse',[b.strasse,[b.plz,b.ort].filter(Boolean).join(' ')].filter(Boolean).join('\n'))}</dl>${b.notizen?`<p style="white-space:pre-wrap;margin:12px 0 0">${esc(b.notizen)}</p>`:''}</div>
   ${attCard('besitzer',b)}</div>
  <div class="stack-v"><div class="card"><h2>Tiere</h2>${ts.length?`<div class="list">${ts.map(t=>`<div class="li" data-go="tier-${t.id}"><div class="avatar">${esc(tName(t)[0]||'?')}</div><div class="grow"><b>${esc(tName(t))}</b>${t.verstorben?' <span class="tag grey">inaktiv</span>':''}<div class="small muted">${esc([t.art,t.rasse,alter(t.geburtsdatum)].filter(Boolean).join(' · '))}</div></div><span class="muted small">${behVon(t.id).length} Beh.</span></div>`).join('')}</div>`:'<p class="muted" style="margin:0">Noch keine Tiere.</p>'}</div>
-  <div class="card"><div class="ch"><h2>Rechnungen</h2>${unbil.length?`<button class="btn sm primary" data-act="invFromOwner" data-id="${b.id}">${unbil.length} Behandlung(en) abrechnen · ${eur(unbil.reduce((s,h)=>s+hSum(h),0))}</button>`:''}</div>${rs.length?`<div class="list">${rs.map(r=>`<div class="li" data-inv="${r.id}"><div class="grow"><b>${esc(r.nr)}</b> <span class="muted small">${esc(fmtD(r.datum))}</span></div><b>${eur(invTotal(r).brutto)}</b>${statusTag(r)}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">Keine Rechnungen.</p>'}</div>
+  <div class="card"><div class="ch"><h2>Rechnungen</h2>${rs.filter(x=>x.status==='offen').length>1?`<button class="btn sm" data-act="invMerge" data-id="${b.id}">Offene Rechnungen zusammenführen</button>`:''}${unbil.length?`<button class="btn sm primary" data-act="invFromOwner" data-id="${b.id}">${unbil.length} Behandlung(en) abrechnen · ${eur(unbil.reduce((s,h)=>s+hSum(h),0))}</button>`:''}</div>${rs.length?`<div class="list">${rs.map(r=>`<div class="li" data-inv="${r.id}"><div class="grow"><b>${esc(r.nr)}</b> <span class="muted small">${esc(fmtD(r.datum))}</span></div><b>${eur(invTotal(r).brutto)}</b>${statusTag(r)}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">Keine Rechnungen.</p>'}</div>
  </div></div>${kundeHistory(id)}`}
 let histAll=false;
 function kundeHistory(id){const hs=db.behandlungen.filter(h=>hOwner(h)===id).sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));if(!hs.length)return'';const sum=hs.reduce((s,h)=>s+hSum(h),0);const show=histAll?hs:hs.slice(0,25);
@@ -756,7 +763,7 @@ function openInvoice(id,defs={}){
  modal(`<form id="ifrm" class="mcard" novalidate><div class="mh"><h2>${isNew?'Neue Rechnung':'Rechnung '+esc(r.nr)}</h2><button type="button" class="icon-btn" data-act="close">${ic('x')}</button></div>
  <div class="mb"><div class="fgrid">
   <div class="fld w2"><label>Empfänger (Besitzer) *</label><select name="besitzerId"><option value="">– bitte wählen –</option>${refOptions('besitzer').map(([i,l])=>`<option value="${esc(i)}"${i===r.besitzerId?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
-  <div class="fld"><label>Patient</label><select name="tierId">${tOpts(r.besitzerId)}</select></div>
+  <input type="hidden" name="tierId" value="${esc(r.tierId||'')}">
   <div class="fld"><label>Rechnungsnummer</label><input name="nr" value="${esc(r.nr)}"></div>
   <div class="fld"><label>Rechnungsdatum</label><input type="date" name="datum" value="${esc(r.datum)}"></div>
   <div class="fld"><label>Status</label><select name="status">${['offen','bezahlt','storniert'].map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select></div>
@@ -771,7 +778,8 @@ function openInvoice(id,defs={}){
  <div class="mf">${!isNew?`<button type="button" class="btn danger ghost" id="idel">${ic('trash',16)} Löschen</button>`:''}<span class="sp"></span><button type="button" class="btn" id="iprint">${ic('share',16)} PDF teilen / drucken</button><button class="btn primary">${ic('check',16)} Speichern</button></div></form>`);
  const fm=$('#ifrm');
  const readPos=()=>$$('#posb tr').map(tr=>{const o={text:$('.pt',tr).value.trim(),menge:num($('.pm',tr).value)||0,preis:num($('.pp',tr).value)};const ptr=$('.ptr',tr);if(ptr&&ptr.value.trim())o.tier=ptr.value.trim();const pe=$('.pe',tr);if(pe&&num(pe.value)!=='')o.einkauf=num(pe.value);return o}).filter(p=>p.text||p.preis!=='');
- const collect=()=>({...r,besitzerId:fm.elements.besitzerId.value,tierId:fm.elements.tierId.value,nr:fm.elements.nr.value.trim(),datum:fm.elements.datum.value,status:fm.elements.status.value,bezahltAm:fm.elements.bezahltAm.value,versendetAm:fm.elements.vers.checked?(r.versendetAm||today()):'',buchhaltungAm:fm.elements.buch.checked?(r.buchhaltungAm||today()):'',notiz:fm.elements.notiz.value.trim(),positionen:readPos()});
+ const collect0=()=>({...r,besitzerId:fm.elements.besitzerId.value,tierId:fm.elements.tierId.value,nr:fm.elements.nr.value.trim(),datum:fm.elements.datum.value,status:fm.elements.status.value,bezahltAm:fm.elements.bezahltAm.value,versendetAm:fm.elements.vers.checked?(r.versendetAm||today()):'',buchhaltungAm:fm.elements.buch.checked?(r.buchhaltungAm||today()):'',notiz:fm.elements.notiz.value.trim(),positionen:readPos()});
+ const collect=()=>{const o=collect0();const nm=[...new Set(o.positionen.flatMap(p=>String(p.tier||'').split(/\s*&\s*/)).filter(Boolean))];const ts=nm.map(n=>db.tiere.find(t=>t.besitzerId===o.besitzerId&&ci(t.name)===ci(n))).filter(Boolean);if(ts.length){o.tierId=ts[0].id;o.mitTiere=ts.slice(1).map(t=>t.id)}return o};
  const upd=()=>{const t=invTotal(collect());$('#tots').innerHTML=t.ku?`<span class="g">Gesamt</span><span class="g">${eur(t.brutto)}</span>`:`<span>Netto</span><span>${eur(t.net)}</span><span>USt ${t.rate} %</span><span>${eur(t.st)}</span><span class="g">Gesamt</span><span class="g">${eur(t.brutto)}</span>`};
  upd();fm.addEventListener('input',upd);
  let nrTouched=false;fm.elements.nr.addEventListener('input',()=>nrTouched=true);
@@ -877,7 +885,7 @@ function runImport(){
    if(!Array.isArray(h.positionen))migrateBeh(h);h.positionen.push(pos);st.pN++;
    if(rnr){let inv=db.rechnungen.find(r=>String(r.nr).trim()===rnr);
     if(!inv){inv={id:uid(),erstellt:new Date().toISOString(),nr:rnr,datum:p.rechnungsdatum||datum,besitzerId:bid,tierId:tid,status:has(p.status)?normStatus(p.status):'bezahlt',mitTiere:extraIds,positionen:[],ku:db.einstellungen.kleinunternehmer,mwst:db.einstellungen.mwst,importiert:true};if(has(p.status)&&/\d/.test(p.status))inv.bezahltAm=normDate(p.status);if(!has(p.versendet)||!/^(nein|no|0|false|falsch|-)$/i.test(String(p.versendet).trim()))inv.versendetAm=inv.datum||today();inv.buchhaltungAm=inv.datum||today();db.rechnungen.push(inv);st.rN++}
-    inv.positionen.push({text:(datum?fmtD(datum)+' – ':'')+pos.text,menge:pos.menge,preis:pos.preis,...(pos.einkauf!=null?{einkauf:pos.einkauf}:{})});h.rechnungId=inv.id;if(!p.rechnungsdatum&&(!inv.datum||datum>inv.datum))inv.datum=datum}
+    inv.positionen.push({tier:[tid,...extraIds].filter(Boolean).map(i=>tName(get('tiere',i))).join(' & '),text:(datum?fmtD(datum)+' – ':'')+pos.text,menge:pos.menge,preis:pos.preis,...(pos.einkauf!=null?{einkauf:pos.einkauf}:{})});h.rechnungId=inv.id;if(!p.rechnungsdatum&&(!inv.datum||datum>inv.datum))inv.datum=datum}
    prim=h}
   if(target==='behandlungen'){if(!tier&&!bes){st.skip++;continue}let tid=tier?.id||'';const bid=tier?tier.besitzerId:bes.id;if(!tid){const ts=tiereVon(bid);if(ts.length===1)tid=ts[0].id}const d=o.h.datum||'';if(db.behandlungen.some(h=>(h.tierId||'')===tid&&hOwner(h)===bid&&h.datum===d&&ci(h.anlass)===ci(o.h.anlass))){st.dup++;continue}
    prim={id:uid(),erstellt:new Date().toISOString(),...o.h,tierId:tid,besitzerId:bid,mitTiere:extraIds,anlass:o.h.anlass||o.h.therapieart||'Behandlung'};delete prim._pfad;addPfad(prim,o.h._pfad,'Datei'+src);db.behandlungen.push(prim);st.hN++}
@@ -1221,6 +1229,12 @@ document.addEventListener('click',async e=>{
   case'invFromBeh':return invFromBehs([get('behandlungen',d.id)]);
   case'invFromOwner':{const hs=db.behandlungen.filter(h=>!hBilled(h)&&hOwner(h)===d.id&&hSum(h)>0).sort((a,b)=>(a.datum||'').localeCompare(b.datum||''));if(hs.length<2)return invFromBehs(hs);const b=get('besitzer',d.id);
    modal(`<div class="mcard narrow"><div class="mh"><h2>Rechnung für ${esc(bName(b))}</h2><button class="icon-btn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><div class="mb"><p style="margin:0">Welche Behandlungen sollen auf diese Rechnung?</p><div class="list" id="pickList">${hs.map(h=>`<label class="li" style="cursor:pointer"><input type="checkbox" value="${h.id}" checked style="width:22px;height:22px;accent-color:var(--acc)"><div class="grow"><b>${esc(fmtD(h.datum))}</b> · ${esc(hTiere(h)||'ohne Tier')}<div class="small muted">${esc(h.anlass||'')}</div></div><b>${eur(hSum(h))}</b></label>`).join('')}</div></div><div class="mf"><button class="btn ghost" data-act="close">Abbrechen</button><span class="sp"></span><button class="btn primary" data-act="invPicked">${ic('euro',16)} Rechnung erstellen</button></div></div>`);return}
+  case'invMerge':{const rs=db.rechnungen.filter(x=>x.besitzerId===d.id&&x.status==='offen').sort((a,b)=>(a.datum||'').localeCompare(b.datum||''));
+   modal(`<div class="mcard narrow"><div class="mh"><h2>Rechnungen zusammenführen</h2><button class="icon-btn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><div class="mb"><p style="margin:0">Die gewählten Rechnungen werden zu <b>einer</b> Rechnung zusammengefasst. Es bleibt die älteste Rechnungsnummer, die anderen werden gelöscht.</p><div class="list" id="mergeList">${rs.map(x=>`<label class="li" style="cursor:pointer"><input type="checkbox" value="${x.id}" checked style="width:22px;height:22px;accent-color:var(--acc)"><div class="grow"><b>${esc(x.nr)}</b> · ${esc(fmtD(x.datum))}<div class="small muted">${esc([...new Set((x.positionen||[]).map(p=>p.tier).filter(Boolean))].join(', '))}</div></div><b>${eur(invTotal(x).brutto)}</b></label>`).join('')}</div></div><div class="mf"><button class="btn ghost" data-act="close">Abbrechen</button><span class="sp"></span><button class="btn primary" data-act="invMergeDo">Zusammenführen</button></div></div>`);return}
+  case'invMergeDo':{const ids=$$('#mergeList input:checked').map(i=>i.value);if(ids.length<2){toast('Bitte mindestens zwei Rechnungen wählen');return}const rs=ids.map(i=>get('rechnungen',i)).sort((a,b)=>(a.datum||'').localeCompare(b.datum||''));const tgt=rs[0];
+   rs.slice(1).forEach(x=>{tgt.positionen.push(...(x.positionen||[]));db.behandlungen.forEach(h=>{if(h.rechnungId===x.id)h.rechnungId=tgt.id});db.rechnungen=db.rechnungen.filter(y=>y.id!==x.id)});
+   const tids=[...new Set(rs.flatMap(x=>[x.tierId,...(x.mitTiere||[])]).filter(Boolean))];tgt.tierId=tids[0]||'';tgt.mitTiere=tids.slice(1);tgt.datum=rs.map(x=>x.datum).sort().pop()||tgt.datum;tgt.versendetAm='';tgt.buchhaltungAm='';
+   save();closeModal();render();toast(rs.length+' Rechnungen zu '+tgt.nr+' zusammengeführt');openInvoice(tgt.id);return}
   case'invPicked':{const ids=$$('#pickList input:checked').map(i=>i.value);if(!ids.length){toast('Bitte mindestens eine Behandlung wählen');return}return invFromBehs(ids.map(i=>get('behandlungen',i)).sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')))}
   case'histAll':histAll=true;return render();
   case'terDone':{e.stopPropagation();const m=get('termine',d.id);m.status='erledigt';save();render();const t=get('tiere',m.tierId);if(t)toast('Erledigt – Behandlung jetzt dokumentieren?');return}
