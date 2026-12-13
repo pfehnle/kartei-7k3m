@@ -326,6 +326,16 @@ main .avatar{background:var(--sec);color:var(--sec-i)}
 .mcard>.mf{position:static}
 @media (max-width:700px){.mcard{max-height:calc(100dvh - 16px)}}
 .locked{opacity:.65;background:#eef0f2!important;pointer-events:none}
+.attc{display:flex;flex-direction:column;gap:4px;min-width:0}.attc>button{width:100%}
+.attn{font-size:11px;line-height:1.25;color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+#vbar{flex-wrap:wrap;align-items:flex-start}
+#vbar .vtop{display:flex;align-items:center;gap:10px;width:100%}
+#vbar #vint{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:14px;color:var(--ink)}
+#vbar .vheard{font-size:13px;color:var(--muted);margin-top:2px}
+#vbar .vhelp{width:100%;max-height:45vh;overflow:auto;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px;font-size:14px}
+#vbar .vhelp b{color:var(--ink)}#vbar .vhelp div{line-height:1.35}
+#vbar .vtap{width:100%;margin-top:8px;min-height:52px;font-size:17px}
+.vdot.off{background:#aaa!important;animation:none}
 </style>
 </head>
 <body>
@@ -1093,7 +1103,7 @@ const urlCache={};
 async function blobUrl(id){if(urlCache[id])return urlCache[id];const f=await FDB.get(id);if(!f)return null;return urlCache[id]=URL.createObjectURL(f.blob)}
 function loadThumbs(){$$('img[data-thumb]').forEach(async im=>{try{const u=await blobUrl(im.dataset.thumb);if(u)im.src=u}catch(_){}})}
 const formAttHTML=list=>attGrid({anhaenge:list})||'<p class="muted small" style="margin:0">Noch keine Anhänge.</p>';
-const attGrid=(r,noClick)=>(r.anhaenge||[]).length?`<div class="att">${r.anhaenge.map(a=>`<button type="button" ${noClick?'tabindex="-1"':`data-att="${esc(a.id)}"`} title="${esc(a.name)}">${/^image\//.test(a.type)?`<img data-thumb="${esc(a.id)}" alt="${esc(a.name)}">`:`${ic(a.type==='application/pdf'?'file':/^video\//.test(a.type)?'video':'clipA',28)}<span class="nm">${esc(a.name)}</span>`}</button>`).join('')}</div>`:'';
+const attGrid=(r,noClick)=>(r.anhaenge||[]).length?`<div class="att">${r.anhaenge.map(a=>`<div class="attc"><button type="button" ${noClick?'tabindex="-1"':`data-att="${esc(a.id)}"`} title="${esc(a.name)}">${/^image\//.test(a.type)?`<img data-thumb="${esc(a.id)}" alt="${esc(a.name)}">`:`${ic(a.type==='application/pdf'?'file':/^video\//.test(a.type)?'video':'clipA',28)}`}</button><div class="attn" title="${esc(a.name)}">${esc(a.name)}</div></div>`).join('')}</div>`:'';
 const folderUrl=t=>{const base=String(db.einstellungen.ordnerBasis||'').trim();if(!base||!t)return'';const name=String(t.ordner||t.name||'').trim();if(/^shareddocuments:/i.test(base))return base.replace(/\/+$/,'')+'/'+encodeURIComponent(name);const abs=base.startsWith('/')?base:'/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/'+base.replace(/^\/+|\/+$/g,'');return'shareddocuments://'+(abs.replace(/\/+$/,'')+'/'+name).split('/').map(x=>encodeURIComponent(x).replace(/%7E/g,'~')).join('/')};
 const attCard=(tb,r)=>`<div class="card"><div class="ch"><h2>Anhänge & Links</h2><div class="actions">${tb==='tiere'&&db.einstellungen.ordnerBasis?`<a class="btn sm" href="${esc(folderUrl(r))}">${ic('folder',15)} Ordner „${esc(r.ordner||r.name)}“</a>`:''}<label class="btn sm primary">${ic('cam',15)} Foto / Datei<input type="file" multiple hidden accept="image/*,video/*,application/pdf,.pdf" data-attach="${tb}:${r.id}"></label></div></div>${attGrid(r)||((r.links||[]).length?'':'<p class="muted small" style="margin:0">Noch keine Anhänge. Fotos und Videos direkt mit der iPad-Kamera aufnehmen oder PDFs aus der Dateien-App wählen.</p>')}${(r.links||[]).length?'<div style="margin-top:14px">'+linksView(r.links)+'</div>':''}</div>`;
 function shrink(file){return new Promise(res=>{if(!/^image\/(jpeg|png|heic|heif|webp)/.test(file.type)||file.size<1.2e6)return res(file);const u=URL.createObjectURL(file);const im=new Image();
@@ -1122,27 +1132,34 @@ const SPELL={a:'a',ah:'a',anton:'a',aachen:'a',b:'b',be:'b',bee:'b',berta:'b',be
  bindestrich:'-',strich:'-',minus:'-',punkt:'.',null:'0',eins:'1',zwei:'2',drei:'3',vier:'4',fünf:'5',sechs:'6',sieben:'7',acht:'8',neun:'9'};
 const VALIAS={anlass:['anlass','vorstellungsgrund','grund'],anamnese:['anamnese','vorgeschichte'],befund:['befund','untersuchung'],diagnose:['diagnose','einschätzung'],therapie:['maßnahmen','massnahmen','maßnahme','therapie'],mittel:['mittel','medikament','medikamente','medikamentengabe','medikation','dosierung','arznei'],empfehlung:['empfehlung','empfehlungen'],notizen:['notiz','notizen'],notiz:['notiz','notizen','hinweis'],titel:['kurzinfo','titel'],name:['name'],rasse:['rasse'],farbe:['farbe'],vorerkrankungen:['vorerkrankung','vorerkrankungen'],allergien:['allergie','allergien'],fuetterung:['fütterung','futter'],haltung:['haltung'],medikamente:['dauermedikation']};
 const LOWERW=new Set('frisst trinkt läuft lahmt liegt steht ist hat war waren wird wurde sind und oder aber mit ohne seit bei nach vor auf in im am an zu zum zur nicht kein keine keinen sehr leicht stark wenig viel viele gut schlecht links rechts vorne vorn hinten beidseitig wieder noch schon auch dann danach deutlich etwas bitte täglich morgens mittags abends nachts mal einmal zweimal dreimal die der das den dem des ein eine einen einem einer er sie es seine ihre wegen sowie bzw zusätzlich weiterhin vermehrt vermindert gelegentlich selten häufig'.split(' '));
-const VOICE={on:false,rec:null,el:null,hist:[],guided:false,speaking:false,spell:false,caps:false,capNext:false,fresh:null,spellStart:null,
+const VOICE={showHelp:(()=>{try{return localStorage.getItem('vhelp')!==''&&localStorage.getItem('vhelp')!==null?true:localStorage.getItem('vhelp')===null}catch(_){return true}})(),on:false,rec:null,el:null,hist:[],guided:false,speaking:false,spell:false,caps:false,capNext:false,fresh:null,spellStart:null,
  form(){return $('#modal form')},
  fields(){const f=this.form();if(!f)return[];return[...f.querySelectorAll('textarea, input[type=text], input:not([type])')].filter(x=>x.name&&!x.readOnly&&!x.disabled&&x.offsetParent&&!['kundennr','nr'].includes(x.name))},
  label(x){const l=x.closest('.fld')?.querySelector('label');return l?l.textContent.replace('*','').replace(/\(.*?\)/g,'').trim():x.name},
  set(x,speak){if(this.el)this.el.classList.remove('vfocus');this.el=x;this.fresh=x;this.spellStart=null;if(!x){this.bar();return}x.classList.add('vfocus');x.scrollIntoView({block:'center',behavior:'smooth'});this.bar();if(this.guided&&speak!==false)this.say(this.label(x)+(x.value.trim()?' – schon ausgefüllt. Ergänzen oder weiter.':''))},
  move(d){const fs=this.fields();if(!fs.length)return;let i=fs.indexOf(this.el);if(this.guided&&d>0){const nx=fs.slice(i+1).find(x=>!x.value.trim());if(nx)return this.set(nx);this.say('Alle Felder sind ausgefüllt. Sagen Sie stopp zum Beenden, oder einen Feldnamen.');return}i=i<0?0:Math.max(0,Math.min(fs.length-1,i+d));this.set(fs[i])},
  bar(t){let b=$('#vbar');if(!b){b=document.createElement('div');b.id='vbar';document.body.appendChild(b)}if(!this.on){b.remove();return}
-  const help=this.spell?`Buchstabieren: Buchstaben oder Anton, Berta … · „groß“ + Buchstabe · „Großbuchstaben“ / „Kleinbuchstaben“ · „neues Wort“ beendet`:'„weiter“ · „zurück“ · Feldname · „neue Zeile“ · „löschen“ · „groß“/„klein“ · „buchstabieren“ · „stopp“';
-  b.innerHTML=`<span class="vdot"${this.spell?' style="background:#7b4bd1"':''}></span><div class="grow"><b>${this.spell?'Buchstabieren'+(this.caps?' · GROSS':''):'Diktat'} → ${esc(this.el?this.label(this.el):'–')}</b><div class="small" id="vint">${esc(t||help)}</div></div><button type="button" class="btn sm${this.guided?' primary':''}" data-act="vGuide" title="Felder ansagen">${this.guided?'🔊 an':'🔊'}</button><button type="button" class="btn sm" data-act="vPrev">◀</button><button type="button" class="btn sm" data-act="vNext">▶</button><button type="button" class="btn sm primary" data-act="vStop">Stopp</button>`},
+  if(t!=null)this.heard=t;const H=(k,v)=>`<div><b>${k}</b> – ${v}</div>`;
+  const help=this.spell?[H('„A“, „B“ … oder „Anton“, „Berta“ …','Buchstaben (auch ganze Wörter)'),H('„groß M“','nächster Buchstabe groß'),H('„Großbuchstaben“','alles groß bis „Kleinbuchstaben“'),H('„Bindestrich“, „Leerzeichen“','Zeichen einfügen'),H('„löschen“','letzten Teil entfernen'),H('„neues Wort“','Buchstabieren beenden, normal weiter'),H('„stopp“','Diktat beenden')].join('')
+   :[H('Feldname','z. B. „Anamnese“, „Befund“, „Diagnose“, „Maßnahmen“, „Medikamente“, „Empfehlung“, „Notizen“'),H('„weiter“ / „zurück“','nächstes / vorheriges Feld'),H('„neue Zeile“ / „Absatz“','Zeilenumbruch'),H('„Punkt“, „Komma“, „Fragezeichen“','Satzzeichen'),H('„löschen“','letzten Satz entfernen (mehrmals möglich)'),H('„groß“ / „klein“','Anfangsbuchstabe des letzten Satzes ändern'),H('„buchstabieren“','Namen Buchstabe für Buchstabe'),H('„vorlesen“','aktuelles Feld vorlesen'),H('„was fehlt“','offene Felder ansagen'),H('„stopp“','Diktat beenden')].join('');
+  const state=this.needTap?'Hört gerade nicht zu':this.speaking?'Spricht …':this.live?'Hört zu':'Startet …';
+  b.innerHTML=`<div class="vtop"><span class="vdot${this.live&&!this.speaking?'':' off'}"${this.spell?' style="background:#7b4bd1"':''}></span><div class="grow"><b>${this.spell?'Buchstabieren'+(this.caps?' · GROSS':''):'Diktat'} → ${esc(this.el?this.label(this.el):'kein Feld')}</b> <span class="small muted">· ${state}</span>
+  <div class="vheard" id="vint">${this.heard?'Gehört: „'+esc(this.heard)+'“':'Sprechen Sie – nach jedem Befehl kurz Pause.'}</div></div>
+  <button type="button" class="btn sm${this.showHelp?' primary':''}" data-act="vHelp">Befehle</button><button type="button" class="btn sm${this.guided?' primary':''}" data-act="vGuide" title="Felder ansagen">🔊</button><button type="button" class="btn sm" data-act="vPrev">◀</button><button type="button" class="btn sm" data-act="vNext">▶</button><button type="button" class="btn sm primary" data-act="vStop">Stopp</button></div>
+  ${this.needTap?`<button type="button" class="btn primary vtap" data-act="vListen">${MIC} Antippen und weiter diktieren</button>`:''}
+  ${this.showHelp?`<div class="vhelp">${help}</div>`:''}`},
  say(t){if(!window.speechSynthesis)return;t=String(t).replace(/\s*\/\s*/g,', ').replace(/&/g,' und ');try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;this.speaking=true;const r=this.rec;this.rec=null;try{r&&r.abort()}catch(_){}
-  let done=false;const fin=()=>{if(done)return;done=true;this.speaking=false;if(this.on)this.listen()};u.onend=u.onerror=fin;setTimeout(fin,t.length*110+2500);speechSynthesis.speak(u)}catch(_){this.speaking=false}},
+  this.live=false;this.bar();let done=false;const fin=()=>{if(done)return;done=true;this.speaking=false;this.bar();if(this.on)setTimeout(()=>{if(this.on&&!this.speaking)this.listen()},450)};u.onend=u.onerror=fin;setTimeout(fin,t.length*110+2500);speechSynthesis.speak(u)}catch(_){this.speaking=false}},
  /* iOS: je Äußerung eine eigene Erkennung (zuverlässiger als continuous), Zwischenergebnis wird nach kurzer Pause übernommen */
- listen(){if(!this.on||this.speaking)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();this.rec=r;r.lang='de-DE';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+ listen(){if(!this.on||this.speaking)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();this.rec=r;this.live=false;let started=false;r.onstart=r.onaudiostart=()=>{if(this.rec!==r)return;started=true;this.live=true;this.fails=0;if(this.needTap){this.needTap=false}this.bar()};setTimeout(()=>{if(this.rec===r&&this.on&&!started&&!this.speaking){this.needTap=true;this.bar()}},2500);r.lang='de-DE';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
   let done=false,timer=null,lastTxt='';const commit=txt=>{if(done)return;done=true;clearTimeout(timer);if(this.rec===r){this.handle(txt)}try{r.abort()}catch(_){}};
   r.onresult=e=>{if(done||this.rec!==r)return;let txt='',fin=false;for(let i=0;i<e.results.length;i++){txt+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true}
    txt=txt.trim();if(fin)return commit(txt);const v=$('#vint');if(v&&txt)v.textContent='… '+txt;if(txt!==lastTxt){lastTxt=txt;clearTimeout(timer);timer=setTimeout(()=>commit(lastTxt),1400)}};
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Mikrofon nicht erlaubt – in den Einstellungen freigeben');this.stop()}};
-  r.onend=()=>{clearTimeout(timer);if(!done&&lastTxt){done=true;if(this.rec===r)this.handle(lastTxt)}if(this.rec===r&&this.on&&!this.speaking)setTimeout(()=>{if(this.rec===r&&this.on&&!this.speaking)this.listen()},120)};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){if(this.fails>0||!this.everLive){toast('Mikrofon nicht erlaubt – in den Einstellungen freigeben');this.stop();return}this.needTap=true;this.bar()}else if(e.error!=='no-speech'&&e.error!=='aborted'){this.fails=(this.fails||0)+1;if(this.fails>=3){this.needTap=true;this.bar()}}};
+  r.onend=()=>{clearTimeout(timer);if(this.rec===r){this.live=false;if(started)this.everLive=true}if(this.needTap){this.bar();return}if(!done&&lastTxt){done=true;if(this.rec===r)this.handle(lastTxt)}if(this.rec===r&&this.on&&!this.speaking)setTimeout(()=>{if(this.rec===r&&this.on&&!this.speaking)this.listen()},120)};
   try{r.start()}catch(_){setTimeout(()=>{if(this.rec===r&&this.on)this.listen()},500)}},
  start(guided){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){modal(`<div class="mcard narrow"><div class="mh"><h2>Spracheingabe</h2><button class="icon-btn" data-act="close">${ic('x')}</button></div><div class="mb"><p>Die Spracherkennung ist in diesem Modus nicht verfügbar. Sie können trotzdem diktieren: in ein Feld tippen und auf der Tastatur das <b>Mikrofon</b> antippen.</p></div></div>`);return}
-  this.on=true;this.hist=[];this.spell=false;this.guided=!!guided;const ff=this.fields();const act=document.activeElement;
+  this.on=true;this.hist=[];this.spell=false;this.guided=!!guided;this.heard='';this.needTap=false;this.fails=0;this.live=false;this.everLive=false;const ff=this.fields();const act=document.activeElement;
   const first=ff.includes(act)?act:(ff.find(x=>!x.value.trim()&&x.tagName==='TEXTAREA')||ff.find(x=>!x.value.trim())||ff[0]);
   try{act&&act.blur&&act.blur()}catch(_){}
   const m=$('#micBtn');if(m){m.classList.add('primary');m.innerHTML=MIC+' Hört zu …'}
@@ -1154,10 +1171,10 @@ const VOICE={on:false,rec:null,el:null,hist:[],guided:false,speaking:false,spell
  undo(){const x=this.el;if(!x)return;for(let i=this.hist.length-1;i>=0;i--){const h=this.hist[i];if(h.el!==x)continue;this.hist.splice(i,1);if(x.value.endsWith(h.add)){x.value=x.value.slice(0,-h.add.length);this.fire(x);return}break}
   if(x.value.trim()){const v=x.value.replace(/\s+$/,'');const m=v.match(/^([\s\S]*[.!?\n])[^.!?\n]+[.!?]?$/);x.value=m?m[1]:'';this.fire(x)}},
  recase(up){const x=this.el;if(!x)return;const h=[...this.hist].reverse().find(h=>h.el===x);if(!h||!x.value.endsWith(h.add))return;const i=x.value.length-h.add.length;const m=h.add.match(/^([\s.,]*)(\S)/);if(!m)return;const k=i+m[1].length;const ch=up?x.value[k].toUpperCase():x.value[k].toLowerCase();x.value=x.value.slice(0,k)+ch+x.value.slice(k+1);h.add=x.value.slice(i);this.fire(x)},
- handle(raw){if(!this.on||this.speaking)return;let t=String(raw||'').trim();if(!t)return;const v=$('#vint');if(v)v.textContent='✓ '+t;
+ handle(raw){if(!this.on||this.speaking)return;let t=String(raw||'').trim();if(!t)return;this.heard=t;
   const c=t.toLowerCase().replace(/[.,!?:;]/g,'').replace(/\s+/g,' ').trim();
   if(/(^|\s)(stopp|stop|diktat beenden|diktat ende|ende diktat)$/.test(c)){const rest=t.replace(/[\s,]*(stopp|stop|diktat beenden|diktat ende|ende diktat)[.!]*\s*$/i,'').trim();if(rest){if(this.spell)this.spellIn(rest.toLowerCase().replace(/[.,!?:;]/g,''));else this.handle2(rest)}return this.stop()}
-  if(this.spell)return this.spellIn(c);
+  if(this.spell){if(/^(weiter|zurück|nächstes feld|vorheriges feld|buchstabieren beenden|buchstabieren ende|normal|normal weiter)$/.test(c)){this.spell=false;this.bar();if(/^(buchstabieren|normal)/.test(c))return;}else return this.spellIn(c)}
   this.handle2(t)},
  handle2(t){const c=t.toLowerCase().replace(/[.,!?:;]/g,'').replace(/\s+/g,' ').trim();
   if(/^(weiter|weiter bitte|nächstes feld|nächstes|nächste|nächste feld|nächster|nächstes feld bitte|feld weiter|vor|vorwärts)$/.test(c))return this.move(1);
@@ -1165,8 +1182,7 @@ const VOICE={on:false,rec:null,el:null,hist:[],guided:false,speaking:false,spell
   if(/^((löschen|lösche|rückgängig|lösch)\s*)+$/.test(c)){const n=c.split(/\s+/).length;for(let i=0;i<n;i++)this.undo();return}
   if(/^(klein|kleinschreiben|klein schreiben|kleingeschrieben)$/.test(c))return this.recase(false);
   if(/^(groß|gross|großschreiben|groß schreiben|großgeschrieben)$/.test(c))return this.recase(true);
-  if(/^(buchstabieren|buchstabiere|ich buchstabiere|buchstabier)$/.test(c)){this.spell=true;this.caps=false;this.capNext=false;this.spellStart=null;this.bar();return}
-  if(/^buchstabieren /.test(c)){this.spell=true;this.caps=false;this.capNext=false;this.spellStart=null;this.spellIn(c.replace(/^buchstabieren /,''));return}
+  {const mm=c.match(/^(.*?)\s*\b(?:ich )?(?:buchstabier\w*|buchstaben eingeben)\b\s*(.*)$/);if(mm){if(mm[1])this.write(mm[1]);this.spell=true;this.caps=false;this.capNext=false;this.spellStart=null;this.lowNext=false;if(mm[2])this.spellIn(mm[2]);this.bar();return}}
   if(/^(vorlesen|lies vor|was steht da)$/.test(c)){if(this.el)this.say(this.el.value.trim()?this.label(this.el)+': '+this.el.value:this.label(this.el)+' ist leer.');return}
   if(/^(ansagen|felder ansagen|geführt|was fehlt)$/.test(c)){this.guided=true;const e=this.fields().filter(x=>!x.value.trim());this.bar();this.say(e.length?'Noch offen: '+e.map(x=>this.label(x)).join(', ')+'.':'Alle Felder sind ausgefüllt.');return}
   if(/^(ansage aus|leise)$/.test(c)){this.guided=false;this.bar();return}
@@ -1176,7 +1192,7 @@ const VOICE={on:false,rec:null,el:null,hist:[],guided:false,speaking:false,spell
   /* mitten im Text: „… nächstes Feld …“ / „… Feld Befund …“ */
   m=t.match(/^(.*?)[\s,.]+(nächstes feld|weiter zum nächsten feld|feld ([a-zäöüß]+))[.,]?(?:\s+(.*))?$/i);
   if(m&&m[1].trim()){const tgt=m[3]?this.find(m[3]):'next';if(tgt){this.write(m[1]);if(tgt==='next')this.move(1);else this.set(tgt,false);if(m[4])this.handle2(m[4]);return}}
-  this.write(t)},
+  this.write(t);this.bar()},
  spellIn(c){const x=this.el;if(!x)return;let out='';const w=c.toLowerCase().replace(/[.,!?:;]/g,' ').split(/[\s]+/).filter(Boolean);
   for(let i=0;i<w.length;i++){let k=w[i];
    if((k==='neues'||k==='neuer'||k==='nächstes')&&/^wort/.test(w[i+1]||'')){i++;if(out){this.put(out);out=''}this.spell=false;this.put(' ',true);continue}
@@ -1190,8 +1206,11 @@ const VOICE={on:false,rec:null,el:null,hist:[],guided:false,speaking:false,spell
    let ch=SPELL[k];
    if(ch==null&&/^[a-zäöüß]$/.test(k))ch=k;
    if(ch==null&&/^([a-zäöü]-)+[a-zäöü]$/.test(k))ch=k.replace(/-/g,'');
+   if(ch==null&&/^(löschen|lösche|rückgängig)$/.test(k)){if(out){out=out.slice(0,-1)}else{const x2=this.el;const h=[...this.hist].reverse().find(h=>h.el===x2);if(h&&x2.value.endsWith(h.add)){if(h.add.trim().length>1){x2.value=x2.value.slice(0,-1);h.add=h.add.slice(0,-1)}else{x2.value=x2.value.slice(0,-h.add.length);this.hist.splice(this.hist.lastIndexOf(h),1)}this.fire(x2)}}continue}
+   if(ch==null&&/^[a-zäöüß]{2,}$/.test(k))ch=k;
+   if(ch==null&&/^\d+$/.test(k))ch=k;
    if(ch==null)continue;
-   const up=(this.caps&&!this.lowNext)||this.capNext;ch=up?ch.toUpperCase():ch;this.capNext=false;this.lowNext=false;out+=ch}
+   const up=(this.caps&&!this.lowNext)||this.capNext;ch=up?(this.caps&&!this.lowNext?ch.toUpperCase():ch.charAt(0).toUpperCase()+ch.slice(1)):ch;this.capNext=false;this.lowNext=false;out+=ch}
   if(out)this.put(out);this.bar()},
  put(t,space){const x=this.el;let v=x.value;if(space){if(v&&!/\s$/.test(v)){x.value=v+' ';this.hist.push({el:x,add:' '})}this.spellStart=null;this.fire(x);return}
   const add=(this.spellStart===x||!v||/[\s\n(-]$/.test(v)?'':' ')+t;this.spellStart=x;this.fresh=null;x.value=v+add;this.hist.push({el:x,add});this.fire(x)},
@@ -1460,6 +1479,8 @@ document.addEventListener('click',async e=>{
   case'impReset':IMP=null;return render();
   case'undo':if(lastSnap&&await confirmBox('Daten auf den Stand vor dem letzten Import zurücksetzen?','Rückgängig')){db=normalize(JSON.parse(lastSnap));lastSnap=null;if(IMP)IMP.result=null;save();render();toast('Import rückgängig gemacht')}return;
   case'voice':return VOICE.on?VOICE.stop():VOICE.start();
+  case'vHelp':{VOICE.showHelp=!VOICE.showHelp;try{localStorage.setItem('vhelp',VOICE.showHelp?'1':'')}catch(_){}VOICE.bar();return}
+  case'vListen':{VOICE.needTap=false;VOICE.fails=0;VOICE.listen();VOICE.bar();return}
   case'vGuide':{VOICE.guided=!VOICE.guided;VOICE.bar();if(VOICE.guided&&VOICE.el)VOICE.say(VOICE.label(VOICE.el));return}case'vNext':return VOICE.move(1);case'vPrev':return VOICE.move(-1);case'vStop':return VOICE.stop();
   case'backupNow':{const b=$('#bkBtn');if(pendingBackup&&!backupBusy){const f=pendingBackup;if(await saveFile(f)){db.einstellungen.letztesBackup=new Date().toISOString();save();pendingBackup=null;render();toast('Backup gesichert')}return}if(b){b.disabled=true;b.textContent='Backup wird vorbereitet …'}try{await prepBackup();toast('Backup ist bereit – bitte nochmal tippen')}catch(_){toast('Backup fehlgeschlagen');if(b){b.disabled=false;b.textContent='Backup jetzt sichern'}}return}
   case'backup':{toast('Backup wird erstellt …');try{pendingBackup=await buildBackup();render();toast('Backup bereit – jetzt sichern')}catch(err){toast('Backup fehlgeschlagen')}return}
