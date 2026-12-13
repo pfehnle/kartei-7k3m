@@ -314,6 +314,17 @@ main .avatar{background:var(--sec);color:var(--sec-i)}
 #vbar .grow{min-width:0}#vbar #vint{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vdot{width:12px;height:12px;border-radius:50%;background:#d93b3b;flex:none;animation:vp 1.2s infinite}@keyframes vp{50%{opacity:.25}}
 .vfocus{outline:3px solid #d93b3b!important;outline-offset:1px;background:#fff7f7!important}
+.fgrid>*{min-width:0}
+.fld input,.fld select,.fld textarea{max-width:100%;min-width:0;box-sizing:border-box}
+.fld input[type=date],.fld input[type=time]{-webkit-appearance:none;appearance:none;display:block;line-height:1.35;text-align:left}
+.fld input[type=date]::-webkit-date-and-time-value,.fld input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:1.35em}
+.fld select{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#modal table input{width:100%;min-width:0;box-sizing:border-box}
+.mcard{max-height:calc(100vh - 8vh);max-height:calc(100dvh - 8vh)}
+.mcard>.mb{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.mcard>.mh,.mcard>.mf{flex:none}
+.mcard>.mf{position:static}
+@media (max-width:700px){.mcard{max-height:calc(100dvh - 16px)}}
 </style>
 </head>
 <body>
@@ -485,7 +496,7 @@ tiere:{label:'Patienten',one:'Patient',sections:[
  ['Gesundheit',[f('allergien','Allergien & Unverträglichkeiten','textarea',{w:3,rows:2}),f('vorerkrankungen','Vorerkrankungen / Vorgeschichte','textarea',{w:3}),f('medikation','Aktuelle Medikation','textarea',{rows:2}),f('fuetterung','Fütterung','textarea',{rows:2}),f('haltung','Haltung','textarea',{rows:2})]],
  ['Notizen & Verknüpfungen',[f('notizen','Notizen','textarea',{w:3}),f('anhaenge','Anhänge (Fotos, Videos, Befunde, PDFs)','attach',{w:3}),f('ordner','Ordner auf dem iPad (Name in der Dateien-App, nur falls anders als der Tiername)','text',{w:3})]]]},
 behandlungen:{label:'Behandlungen',one:'Behandlung',sections:[
- ['Allgemein',[f('tierId','Patient','ref',{ref:'tiere',w:2}),f('datum','Datum','date',{req:1}),f('anlass','Anlass / Vorstellungsgrund','text',{w:2,req:1,sug:'anlass'}),f('dauer','Dauer','number',{u:'Min.'})]],
+ ['Allgemein',[f('tierId','Patient','ref',{ref:'tiere'}),f('datum','Datum','date',{req:1}),f('dauer','Dauer','number',{u:'Min.'}),f('anlass','Anlass / Vorstellungsgrund','text',{w:3,req:1,sug:'anlass'})]],
  ['Untersuchung',[f('anamnese','Anamnese','textarea',{w:3}),f('befund','Befund','textarea',{w:3,rows:2}),f('diagnose','Einschätzung / Diagnose','textarea',{w:3,rows:2})]],
  ['Therapie',[f('therapieart','Therapieform','select',{o:THER}),f('therapie','Maßnahmen','textarea',{w:2,rows:2}),f('mittel','Mittel & Dosierung','textarea',{w:3,rows:2}),f('empfehlung','Empfehlungen für den Besitzer','textarea',{w:3,rows:2})]],
  ['Leistungen & Honorar',[f('positionen','Leistungen','positions',{w:3})]],
@@ -820,7 +831,7 @@ function openInvoice(id,defs={}){
  const tOpts=bid=>`<option value="">– ohne –</option>`+db.tiere.filter(t=>!bid||t.besitzerId===bid).map(t=>`<option value="${t.id}"${t.id===r.tierId?' selected':''}>${esc(tName(t))}</option>`).join('');
  const posRow=p=>posRowHTML(p,true);
  const tierDl=bid=>`<datalist id="tierList">${db.tiere.filter(t=>!bid||t.besitzerId===bid).map(t=>`<option value="${esc(tName(t))}">`).join('')}</datalist>`;
- modal(`<form id="ifrm" class="mcard" novalidate><div class="mh"><h2>${isNew?'Neue Rechnung':'Rechnung '+esc(r.nr)}${r.status==='storniert'?' <span class="tag" style="background:#fbe3e1;color:#b3261e;font-size:14px;vertical-align:middle">STORNIERT</span>':''}</h2><button type="button" class="icon-btn" data-act="close">${ic('x')}</button></div>
+ modal(`<form id="ifrm" class="mcard" novalidate><div class="mh"><h2>${isNew?'Neue Rechnung':'Rechnung '+esc(r.nr)}${r.status==='storniert'?' <span class="tag" style="background:#fbe3e1;color:#b3261e;font-size:14px;vertical-align:middle">STORNIERT</span>':''}</h2><button type="button" class="btn sm" id="micBtn" data-act="voice" style="margin-left:auto;margin-right:8px">${MIC} Diktieren</button><button type="button" class="icon-btn" data-act="close">${ic('x')}</button></div>
  <div class="mb">${r.status==='storniert'?`<div class="warnbox" style="background:#fbe3e1;color:#b3261e"><b>Diese Rechnung ist storniert.</b> Sie zählt nicht zum Umsatz und nicht zu den offenen Beträgen. Die Behandlungen sind wieder frei und können neu abgerechnet werden.</div>`:''}<div class="fgrid">
   <div class="fld w2"><label>Empfänger (Besitzer) *</label><select name="besitzerId"><option value="">– bitte wählen –</option>${refOptions('besitzer').map(([i,l])=>`<option value="${esc(i)}"${i===r.besitzerId?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
   <input type="hidden" name="tierId" value="${esc(r.tierId||'')}">
@@ -854,13 +865,17 @@ function openInvoice(id,defs={}){
  $('#iprint').onclick=()=>{const rec=store();if(rec){closeModal();render();saveFile(invoicePdf(rec)).then(ok=>{if(ok)sharedPrompt(rec)})}};
  if(!isNew)$('#idel').onclick=async()=>{if(!await confirmBox('Rechnung '+r.nr+' löschen? Verknüpfte Behandlungen gelten danach wieder als nicht abgerechnet.'))return;db.behandlungen.forEach(h=>{if(h.rechnungId===id)delete h.rechnungId});db.rechnungen=db.rechnungen.filter(x=>x.id!==id);save();closeModal();render();toast('Gelöscht')};
 }
+function invDue(r){if(!r.datum)return'';const d=new Date(r.datum+'T12:00');d.setDate(d.getDate()+(Number(db.einstellungen.zahlungsziel)||14));return iso(d)}
+function invPayText(r){if(r.status==='storniert')return'Diese Rechnung wurde storniert. Es ist kein Betrag zu zahlen.';
+ if(r.status==='bezahlt'){const am=r.bezahltAm?' am '+fmtD(r.bezahltAm):'';return r.zahlart==='bar'?`Den Rechnungsbetrag habe ich${am} in bar dankend erhalten.`:`Den Rechnungsbetrag habe ich${am}${r.zahlart?' per '+r.zahlart:''} dankend erhalten.`}
+ const due=invDue(r);return due?`Bitte überweisen Sie den Rechnungsbetrag bis zum ${fmtD(due)} unter Angabe der Rechnungsnummer.`:`Bitte überweisen Sie den Rechnungsbetrag innerhalb von ${db.einstellungen.zahlungsziel||14} Tagen unter Angabe der Rechnungsnummer.`}
 function printInvoice(r){const s=db.einstellungen,b=get('besitzer',r.besitzerId),t=r.tierId&&get('tiere',r.tierId),tot=invTotal(r);
  $('#printArea').innerHTML=`<div class="inv"><div class="top"><div><div class="from">${esc([s.praxisName,s.strasse,s.plzOrt].filter(Boolean).join(' · '))}</div>${b?`<div>${esc(bFull(b))}<br>${esc(b.strasse||'')}<br>${esc([b.plz,b.ort].filter(Boolean).join(' '))}</div>`:''}</div><div style="text-align:right"><b style="font-size:16px">${esc(s.praxisName||'Tierheilpraxis')}</b><br>${esc(s.inhaber||'')}<br>${esc(s.strasse||'')}<br>${esc(s.plzOrt||'')}<br>${esc(s.telefon||'')}<br>${esc(s.email||'')}</div></div>
  <h1>Rechnung</h1><div>Rechnungsnummer: <b>${esc(r.nr)}</b> · Datum: ${esc(fmtD(r.datum))}${t?` · Patient: ${esc(tName(t))}${t.art?' ('+esc(t.art)+')':''}`:''}</div>
  <table><thead><tr><th>Leistung</th><th class="num">Menge</th><th class="num">Einzelpreis</th><th class="num">Betrag</th></tr></thead><tbody>${r.positionen.map(p=>`<tr><td>${esc(p.text)}</td><td class="num">${esc(String(p.menge).replace('.',','))}</td><td class="num">${eur(p.preis)}</td><td class="num">${eur((Number(p.menge)||0)*(Number(p.preis)||0))}</td></tr>`).join('')}</tbody></table>
  <div class="tot">${tot.ku?'':`<div><span>Nettobetrag</span><span>${eur(tot.net)}</span></div><div><span>zzgl. ${tot.rate} % USt</span><span>${eur(tot.st)}</span></div>`}<div class="g"><span>Rechnungsbetrag</span><span>${eur(tot.brutto)}</span></div></div>
  ${tot.ku?'<p>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>':''}
- <p>${r.status==='bezahlt'?'Betrag dankend erhalten'+(r.bezahltAm?' am '+esc(fmtD(r.bezahltAm)):'')+'.':`Bitte überweisen Sie den Betrag innerhalb von ${esc(s.zahlungsziel||14)} Tagen unter Angabe der Rechnungsnummer.`}</p>${r.notiz?`<p style="white-space:pre-wrap">${esc(r.notiz)}</p>`:''}
+ <p>${esc(invPayText(r))}</p>${r.notiz?`<p style="white-space:pre-wrap">${esc(r.notiz)}</p>`:''}
  <footer><div>${esc(s.praxisName||'')}<br>${esc(s.inhaber||'')}</div><div>${s.bank?esc(s.bank)+'<br>':''}${s.iban?'IBAN '+esc(s.iban):''}${s.bic?'<br>BIC '+esc(s.bic):''}</div><div>${s.steuernr?'Steuernr. '+esc(s.steuernr):''}${s.web?'<br>'+esc(s.web):''}</div></footer></div>`;
  document.body.classList.add('print-inv');try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('print-inv'),800)}
 function pickInv(cur){cur=cur.filter(Boolean);if(!cur.length)return;const bid=hOwner(cur[0]);const ids=cur.map(h=>h.id);
@@ -1096,31 +1111,71 @@ async function saveFile(file){const files=[].concat(file);
 let pendingBackup=null;
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>';
-const VALIAS={anlass:['anlass','vorstellungsgrund','grund'],anamnese:['anamnese','vorgeschichte'],befund:['befund','untersuchung'],diagnose:['diagnose','einschätzung'],therapie:['maßnahmen','massnahmen','maßnahme','therapie'],mittel:['mittel','medikament','medikamente','medikamentengabe','medikation','dosierung','arznei'],empfehlung:['empfehlung','empfehlungen'],notizen:['notiz','notizen','interne notizen'],notiz:['notiz','notizen'],titel:['kurzinfo','titel'],name:['name'],rasse:['rasse'],farbe:['farbe'],vorerkrankungen:['vorerkrankung','vorerkrankungen'],allergien:['allergie','allergien'],fuetterung:['fütterung','futter'],haltung:['haltung'],medikamente:['dauermedikation']};
-const VOICE={on:false,rec:null,el:null,last:null,
- fields(){return $$('#frm textarea, #frm input[type=text], #frm input:not([type])').filter(x=>x.name&&!x.readOnly&&!x.disabled&&x.offsetParent&&!['kundennr'].includes(x.name))},
- label(x){const l=x.closest('.fld')?.querySelector('label');return l?l.textContent.replace('*','').trim():x.name},
- set(x){if(this.el)this.el.classList.remove('vfocus');this.el=x;if(!x)return;x.classList.add('vfocus');x.scrollIntoView({block:'center',behavior:'smooth'});this.bar()},
- move(d){const fs=this.fields();if(!fs.length)return;let i=fs.indexOf(this.el);i=Math.max(0,Math.min(fs.length-1,i+d));this.set(fs[i])},
+const SPELL={a:'a',ah:'a',anton:'a',aachen:'a',b:'b',be:'b',bee:'b',berta:'b',bertha:'b',berlin:'b',c:'c',ce:'c',zeh:'c',cäsar:'c',caesar:'c',chemnitz:'c',d:'d',de:'d',dee:'d',dora:'d',düsseldorf:'d',e:'e',eh:'e',emil:'e',essen:'e',f:'f',ef:'f',eff:'f',friedrich:'f',frankfurt:'f',g:'g',ge:'g',geh:'g',gustav:'g',goslar:'g',h:'h',ha:'h',heinrich:'h',hamburg:'h',i:'i',ih:'i',ida:'i',ingelheim:'i',j:'j',jot:'j',julius:'j',jena:'j',k:'k',ka:'k',kaufmann:'k',köln:'k',l:'l',el:'l',ell:'l',ludwig:'l',leipzig:'l',m:'m',em:'m',emm:'m',martha:'m',marta:'m',münchen:'m',n:'n',en:'n',enn:'n',nordpol:'n',nürnberg:'n',o:'o',oh:'o',otto:'o',offenbach:'o',p:'p',pe:'p',peh:'p',paula:'p',potsdam:'p',q:'q',ku:'q',kuh:'q',quelle:'q',quickborn:'q',r:'r',er:'r',err:'r',richard:'r',rostock:'r',s:'s',es:'s',ess:'s',samuel:'s',siegfried:'s',salzwedel:'s',t:'t',te:'t',teh:'t',theodor:'t',tübingen:'t',u:'u',uh:'u',ulrich:'u',unna:'u',v:'v',vau:'v',viktor:'v',völklingen:'v',w:'w',we:'w',weh:'w',wilhelm:'w',wuppertal:'w',x:'x',ix:'x',xanthippe:'x',xanten:'x',y:'y',ypsilon:'y',z:'z',zett:'z',zet:'z',zacharias:'z',zeppelin:'z',zwickau:'z','ä':'ä',ärger:'ä','ö':'ö',ökonom:'ö','ü':'ü',übermut:'ü','ß':'ß',eszett:'ß',scharfes:'',
+ bindestrich:'-',strich:'-',minus:'-',punkt:'.',null:'0',eins:'1',zwei:'2',drei:'3',vier:'4',fünf:'5',sechs:'6',sieben:'7',acht:'8',neun:'9'};
+const VALIAS={anlass:['anlass','vorstellungsgrund','grund'],anamnese:['anamnese','vorgeschichte'],befund:['befund','untersuchung'],diagnose:['diagnose','einschätzung'],therapie:['maßnahmen','massnahmen','maßnahme','therapie'],mittel:['mittel','medikament','medikamente','medikamentengabe','medikation','dosierung','arznei'],empfehlung:['empfehlung','empfehlungen'],notizen:['notiz','notizen'],notiz:['notiz','notizen','hinweis'],titel:['kurzinfo','titel'],name:['name'],rasse:['rasse'],farbe:['farbe'],vorerkrankungen:['vorerkrankung','vorerkrankungen'],allergien:['allergie','allergien'],fuetterung:['fütterung','futter'],haltung:['haltung'],medikamente:['dauermedikation']};
+const VOICE={on:false,rec:null,el:null,hist:[],guided:false,speaking:false,spell:false,caps:false,capNext:false,
+ form(){return $('#modal form')},
+ fields(){const f=this.form();if(!f)return[];return[...f.querySelectorAll('textarea, input[type=text], input:not([type])')].filter(x=>x.name&&!x.readOnly&&!x.disabled&&x.offsetParent&&!['kundennr'].includes(x.name)&&!x.closest('.posrow,.ptable,[data-pos]'))},
+ label(x){const l=x.closest('.fld')?.querySelector('label');return l?l.textContent.replace('*','').replace(/\(.*?\)/g,'').trim():x.name},
+ set(x,speak){if(this.el)this.el.classList.remove('vfocus');this.el=x;this.fresh=x;if(!x)return;x.classList.add('vfocus');x.scrollIntoView({block:'center',behavior:'smooth'});this.bar();if(this.guided&&speak!==false)this.say(this.label(x)+(x.value.trim()?' – schon ausgefüllt. Ergänzen oder weiter.':''))},
+ move(d){const fs=this.fields();if(!fs.length)return;let i=fs.indexOf(this.el);if(this.guided&&d>0){const nx=fs.slice(i+1).find(x=>!x.value.trim());if(nx)return this.set(nx);this.set(null);this.say('Alle Felder sind ausgefüllt. Sagen Sie stopp zum Beenden, oder einen Feldnamen.');return}i=Math.max(0,Math.min(fs.length-1,i+d));this.set(fs[i])},
  bar(t){let b=$('#vbar');if(!b){b=document.createElement('div');b.id='vbar';document.body.appendChild(b)}if(!this.on){b.remove();return}
-  b.innerHTML=`<span class="vdot"></span><div class="grow"><b>Diktat → ${esc(this.el?this.label(this.el):'–')}</b><div class="small" id="vint">${esc(t||'Sprechen … Befehle: „weiter“, „zurück“, Feldname (z. B. „Befund“), „neue Zeile“, „löschen“, „stopp“')}</div></div><button type="button" class="btn sm" data-act="vPrev">◀</button><button type="button" class="btn sm" data-act="vNext">▶</button><button type="button" class="btn sm primary" data-act="vStop">Stopp</button>`},
- start(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){modal(`<div class="mcard narrow"><div class="mh"><h2>Spracheingabe</h2><button class="icon-btn" data-act="close">${ic('x')}</button></div><div class="mb"><p>Die Spracherkennung ist in diesem Modus nicht verfügbar. Sie können trotzdem diktieren: in ein Feld tippen und auf der Tastatur das <b>Mikrofon</b> antippen.</p></div></div>`);return}
-  const ff=this.fields();const act=document.activeElement;this.set(ff.includes(act)?act:(ff.find(x=>!x.value.trim()&&x.tagName==='TEXTAREA')||ff[0]));this.on=true;this.bar();const m=$('#micBtn');if(m){m.classList.add('primary');m.innerHTML=MIC+' Hört zu …'}
-  const r=new SR();this.rec=r;r.lang='de-DE';r.continuous=true;r.interimResults=true;r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(res.isFinal){if(!res._done){res._done=1;this.handle(res[0].transcript)}}else it+=res[0].transcript}const v=$('#vint');if(v&&it)v.textContent='… '+it};
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Mikrofon nicht erlaubt – in den Einstellungen freigeben');this.stop()}};r.onend=()=>{if(this.on){try{r.start()}catch(_){}}};try{r.start()}catch(_){}},
- stop(){this.on=false;try{this.rec&&this.rec.stop()}catch(_){}this.rec=null;if(this.el)this.el.classList.remove('vfocus');this.el=null;this.bar();const m=$('#micBtn');if(m){m.classList.remove('primary');m.innerHTML=MIC+' Diktieren'}},
- find(w){w=w.toLowerCase();return this.fields().find(x=>(VALIAS[x.name]||[]).includes(w)||this.label(x).toLowerCase()===w||this.label(x).toLowerCase().split(/[ /&]+/)[0]===w)},
- handle(raw){let t=raw.trim();if(!t)return;const c=t.toLowerCase().replace(/[.,!?:;]/g,'').trim();
-  if(/^(weiter|nächstes feld|nächstes|nächste|weiter bitte)$/.test(c))return this.move(1);
+  const help=this.spell?`Buchstabieren: Buchstaben oder Anton, Berta … · „groß“ + Buchstabe · „Großbuchstaben“ / „Kleinbuchstaben“ · „neues Wort“ beendet`:'Befehle: „weiter“, „zurück“, Feldname, „neue Zeile“, „löschen“, „buchstabieren“, „vorlesen“, „stopp“';
+  b.innerHTML=`<span class="vdot"${this.spell?' style="background:#7b4bd1"':''}></span><div class="grow"><b>${this.spell?'Buchstabieren'+(this.caps?' · GROSS':''):'Diktat'} → ${esc(this.el?this.label(this.el):'–')}</b><div class="small" id="vint">${esc(t||help)}</div></div><button type="button" class="btn sm${this.guided?' primary':''}" data-act="vGuide" title="Felder ansagen">${this.guided?'🔊 an':'🔊'}</button><button type="button" class="btn sm" data-act="vPrev">◀</button><button type="button" class="btn sm" data-act="vNext">▶</button><button type="button" class="btn sm primary" data-act="vStop">Stopp</button>`},
+ say(t){if(!window.speechSynthesis)return;t=String(t).replace(/\s*\/\s*/g,', ').replace(/&/g,' und ');try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;this.speaking=true;try{this.rec&&this.rec.abort()}catch(_){}
+  let done=false;const fin=()=>{if(done)return;done=true;this.speaking=false;if(this.on)this.listen()};u.onend=u.onerror=fin;setTimeout(fin,t.length*110+2500);speechSynthesis.speak(u)}catch(_){this.speaking=false}},
+ listen(){if(!this.on||this.speaking)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();this.rec=r;r.lang='de-DE';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{if(this.rec!==r)return;let it='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(res.isFinal){if(!res._done){res._done=1;this.handle(res[0].transcript)}}else it+=res[0].transcript}const v=$('#vint');if(v&&it&&this.on)v.textContent='… '+it};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Mikrofon nicht erlaubt – in den Einstellungen freigeben');this.stop()}};
+  r.onend=()=>{if(this.rec===r&&this.on&&!this.speaking)setTimeout(()=>{if(this.rec===r&&this.on&&!this.speaking)this.listen()},150)};try{r.start()}catch(_){}},
+ start(guided){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){modal(`<div class="mcard narrow"><div class="mh"><h2>Spracheingabe</h2><button class="icon-btn" data-act="close">${ic('x')}</button></div><div class="mb"><p>Die Spracherkennung ist in diesem Modus nicht verfügbar. Sie können trotzdem diktieren: in ein Feld tippen und auf der Tastatur das <b>Mikrofon</b> antippen.</p></div></div>`);return}
+  this.on=true;this.hist=[];this.spell=false;this.guided=!!guided;const ff=this.fields();const act=document.activeElement;
+  const first=ff.includes(act)?act:(ff.find(x=>!x.value.trim()&&x.tagName==='TEXTAREA')||ff.find(x=>!x.value.trim())||ff[0]);
+  const m=$('#micBtn');if(m){m.classList.add('primary');m.innerHTML=MIC+' Hört zu …'}
+  this.set(first,false);this.bar();if(this.guided)this.say('Diktat gestartet. '+(first?this.label(first):''));else this.listen()},
+ stop(){this.on=false;this.spell=false;const r=this.rec;this.rec=null;try{r&&r.abort()}catch(_){}try{r&&r.stop()}catch(_){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}if(this.el)this.el.classList.remove('vfocus');this.el=null;this.bar();const m=$('#micBtn');if(m){m.classList.remove('primary');m.innerHTML=MIC+' Diktieren'}toast('Diktat beendet')},
+ find(w){w=w.toLowerCase();return this.fields().find(x=>(VALIAS[x.name]||[]).includes(w)||this.label(x).toLowerCase()===w||this.label(x).toLowerCase().split(/[ /&–-]+/)[0]===w)},
+ fire(x){x.dispatchEvent(new Event('input',{bubbles:true}))},
+ undo(){const x=this.el;for(let i=this.hist.length-1;i>=0;i--){const h=this.hist[i];if(h.el!==x)continue;this.hist.splice(i,1);if(x.value.endsWith(h.add)){x.value=x.value.slice(0,-h.add.length);this.fire(x)}return}
+  if(x&&x.value.trim()){const v=x.value.replace(/\s+$/,'');const m=v.match(/^([\s\S]*?[.!?\n])[^.!?\n]+[.!?]?$/);x.value=m?m[1]:'';this.fire(x)}},
+ handle(raw){if(!this.on||this.speaking)return;let t=raw.trim();if(!t)return;const c=t.toLowerCase().replace(/[.,!?:;]/g,'').trim();
+  if(/(^|\s)(stopp|stop|diktat beenden|diktat ende)$/.test(c)){const rest=t.replace(/\s*(stopp|stop|diktat beenden|diktat ende)[.!]?\s*$/i,'');if(rest&&rest.length<t.length&&!/^(stopp|stop)$/i.test(c))this.write(rest);return this.stop()}
+  if(this.spell)return this.spellIn(c);
+  if(/^(weiter|nächstes feld|nächstes|nächste|weiter bitte|nächster)$/.test(c))return this.move(1);
   if(/^(zurück|vorheriges feld|voriges feld)$/.test(c))return this.move(-1);
-  if(/^(stopp|stop|diktat beenden|ende|fertig)$/.test(c))return this.stop();
-  if(/^(neue zeile|absatz|neuer absatz)$/.test(c)){if(this.el){this.el.value+='\n';this.el.dispatchEvent(new Event('input',{bubbles:true}))}return}
-  if(/^(löschen|rückgängig|letzten satz löschen)$/.test(c)){if(this.el&&this.last&&this.el.value.endsWith(this.last)){this.el.value=this.el.value.slice(0,-this.last.length).replace(/\s+$/,'');this.el.dispatchEvent(new Event('input',{bubbles:true}));this.last=null}return}
-  const m=c.match(/^(?:feld |gehe zu |zu )?([a-zäöüß]+(?: notizen)?)(?:\s+(.*))?$/);
-  if(m){const tgt=this.find(m[1]);if(tgt&&tgt!==this.el){this.set(tgt);const rest=t.replace(/^(?:feld |gehe zu |zu )?\S+(?: notizen)?[.,:;]?\s*/i,'');if(rest)this.write(rest);return}if(tgt&&!m[2])return}
+  if(/^((löschen|lösche|rückgängig)\s*)+$/.test(c)){const n=c.split(/\s+/).length;for(let i=0;i<n;i++)this.undo();return}
+  if(/^(buchstabieren|buchstabiere|ich buchstabiere)$/.test(c)){this.spell=true;this.caps=false;this.capNext=false;this.spellStart=null;this.bar();return}
+  if(/^(vorlesen|lies vor|was steht da)$/.test(c)){if(this.el)this.say(this.el.value.trim()?this.label(this.el)+': '+this.el.value:this.label(this.el)+' ist leer.');return}
+  if(/^(ansagen|felder ansagen|geführt|was fehlt)$/.test(c)){this.guided=true;const e=this.fields().filter(x=>!x.value.trim());this.bar();this.say(e.length?'Noch offen: '+e.map(x=>this.label(x)).join(', ')+'.':'Alle Felder sind ausgefüllt.');return}
+  if(/^(ansage aus|leise)$/.test(c)){this.guided=false;this.bar();return}
+  const m=c.match(/^(?:feld |gehe zu |zu )?([a-zäöüß]+)(?:\s+(.*))?$/);
+  if(m){const tgt=this.find(m[1]);if(tgt){if(tgt!==this.el){this.set(tgt,!m[2]);const rest=t.replace(/^(?:feld |gehe zu |zu )?\S+[.,:;]?\s*/i,'');if(rest)this.write(rest);return}if(!m[2])return}}
   this.write(t)},
- write(t){const x=this.el;if(!x)return;let v=x.value;const needCap=!v.trim()||/[.!?\n]\s*$/.test(v);t=t.trim();if(needCap)t=t.charAt(0).toUpperCase()+t.slice(1);const add=(v&&!/[\s\n]$/.test(v)?' ':'')+t;x.value=v+add;this.last=add;x.dispatchEvent(new Event('input',{bubbles:true}));this.bar()}};
-document.addEventListener('focusin',e=>{if(VOICE.on&&e.target.closest&&e.target.closest('#frm')&&VOICE.fields().includes(e.target))VOICE.set(e.target)});
+ spellIn(c){const x=this.el;if(!x)return;let out='';const w=c.split(/\s+/);
+  for(let i=0;i<w.length;i++){const k=w[i];
+   if(k==='neues'&&w[i+1]==='wort'){i++;this.spell=false;this.bar();if(out){this.put(out);out=''}this.put(' ',true);continue}
+   if(k==='leerzeichen'){out+=' ';continue}
+   if(/^großbuchstaben$/.test(k)){this.caps=true;continue}if(/^kleinbuchstaben$|^klein$/.test(k)){this.caps=false;continue}
+   if(/^(groß|großbuchstabe|großes)$/.test(k)){this.capNext=true;continue}
+   if(k==='buchstabieren'&&w[i+1]==='ende'){i++;this.spell=false;continue}
+   if(k==='umlaut'){continue}
+   let ch=SPELL[k];if(ch==null&&/^[a-zäöüß]$/.test(k))ch=k;if(ch==null)continue;
+   if(/[a-zäöü]/.test(ch)&&(this.caps||this.capNext))ch=ch.toUpperCase();this.capNext=false;out+=ch}
+  if(out)this.put(out);this.bar()},
+ put(t,space){const x=this.el;let v=x.value;if(space){if(v&&!/\s$/.test(v)){x.value=v+' ';this.hist.push({el:x,add:' '})}this.fire(x);return}
+  const add=(this.spellStart===x||!v||/[\s\n(-]$/.test(v)?'':' ')+t;this.spellStart=x;x.value=v+add;this.hist.push({el:x,add});this.fire(x)},
+ write(t){const x=this.el;if(!x)return;this.spellStart=null;if(this.fresh===x){this.fresh=null;if(x.value.trim()&&!/[.!?:\n]\s*$/.test(x.value)){x.value=x.value.replace(/\s+$/,'')+'.';}}
+  t=' '+t.trim()+' ';
+  t=t.replace(/\s+(neuer absatz|absatz)\s+/gi,'\n\n').replace(/\s+(neue zeile|nächste zeile|zeilenumbruch)[.,]?\s+/gi,'\n')
+   .replace(/\s+(fragezeichen)\b/gi,'?').replace(/\s+(ausrufezeichen)\b/gi,'!').replace(/\s+(doppelpunkt)\b/gi,':').replace(/\s+(semikolon)\b/gi,';').replace(/\s+(komma)\b/gi,',').replace(/\s+(punkt)(?=\s|$)/gi,'.')
+   .replace(/[ \t]+([.,;:!?])/g,'$1').replace(/[ \t]*\n[ \t]*/g,'\n').replace(/^[ \t]+|[ \t]+$/g,'');
+  if(!t)return;let v=x.value;
+  if(/^\n/.test(t)){v=v.replace(/[ \t]+$/,'')}
+  const needCap=!v.trim()||/[.!?\n]\s*$/.test(v);
+  t=t.replace(/(^|[.!?]\s+|\n)([a-zäöü])/g,(m0,p1,p2)=>(p1===''&&!needCap)?m0:p1+p2.toUpperCase());
+  const sep=(!v||/[\s\n]$/.test(v)||/^[.,;:!?\n]/.test(t))?'':' ';const add=sep+t;x.value=v+add;this.hist.push({el:x,add});this.fire(x);this.bar()}};
+document.addEventListener('focusin',e=>{if(VOICE.on&&e.target.closest&&e.target.closest('#modal form')&&VOICE.fields().includes(e.target))VOICE.set(e.target,false)});
 let backupBusy=null;
 function backupCounts(d,nf){return`${d.besitzer.length} Besitzer · ${d.tiere.length} Tiere · ${d.behandlungen.length} Behandlungen · ${d.rechnungen.length} Rechnungen · ${d.termine.length} Termine · ${d.fahrten.length} Fahrten · ${nf} Anhänge`}
 async function prepBackup(){const stamp=JSON.stringify(db).length+':'+db.behandlungen.length;if(pendingBackup&&pendingBackup._stamp===stamp)return pendingBackup;if(backupBusy)return backupBusy;
@@ -1161,14 +1216,14 @@ function invoicePdf(r){pdfColors();const s=db.einstellungen,b=get('besitzer',r.b
  P.text(L,712,[s.praxisName||s.inhaber,s.strasse,s.plzOrt].filter(Boolean).join(' · '),{size:7,color:GREY});P.line(L,708,L+250,708,.4);
  if(b)[bFull(b)||bName(b),b.strasse,[b.plz,b.ort].filter(Boolean).join(' ')].filter(Boolean).forEach((x,i)=>P.text(L,692-i*14,x,{size:11}));
  let y=600;P.text(L,y,'Rechnung',{size:22,bold:true,color:GREEN});if(r.status==='storniert'){P.text(L+118,y,'STORNIERT',{size:22,bold:true,color:'0.75 0.12 0.1'});P.text(Rr,y,'Diese Rechnung ist ungültig.',{size:10,bold:true,align:'right',color:'0.75 0.12 0.1'})}y-=22;
- P.text(L,y,'Rechnungsnummer: '+(r.nr||''),{size:10});P.text(Rr,y,'Datum: '+fmtD(r.datum),{size:10,align:'right'});y-=14;if(b&&b.kundennr){P.text(L,y,'Kundennummer: '+b.kundennr,{size:10});y-=14}
+ P.text(L,y,'Rechnungsnummer: '+(r.nr||''),{size:10});P.text(Rr,y,'Rechnungsdatum: '+fmtD(r.datum),{size:10,align:'right'});y-=14;if(invDue(r)&&r.status==='offen'){P.text(Rr,y,'Zahlbar bis: '+fmtD(invDue(r)),{size:10,bold:true,align:'right'})}if(b&&b.kundennr){P.text(L,y,'Kundennummer: '+b.kundennr,{size:10});y-=14}
  const hasT=(r.positionen||[]).some(p=>p.tier);const TX=hasT?L+92:L+6,TW=hasT?205:290;
  y-=18;const head=()=>{P.rect(L,y-6,Rr-L,20,HFILL);if(hasT)P.text(L+6,y,'Tier',{size:9,bold:true});P.text(TX,y,'Leistung',{size:9,bold:true});P.text(392,y,'Menge',{size:9,bold:true,align:'right'});P.text(466,y,'Einzelpreis',{size:9,bold:true,align:'right'});P.text(Rr-6,y,'Betrag',{size:9,bold:true,align:'right'});y-=24};head();
  for(const p of r.positionen||[]){const lines=P.wrap(p.text,TW,10);const tl=hasT?P.wrap(p.tier||'',80,10):[];const nl=Math.max(lines.length,tl.length);if(y-nl*13<150){P.add();y=780;head()}
   tl.forEach((ln,i)=>P.text(L+6,y-i*13,ln,{size:10,bold:true}));lines.forEach((ln,i)=>P.text(TX,y-i*13,ln,{size:10}));P.text(392,y,String(p.menge??'').replace('.',','),{size:10,align:'right'});P.text(466,y,eur(p.preis),{size:10,align:'right'});P.text(Rr-6,y,eur((Number(p.menge)||0)*(Number(p.preis)||0)),{size:10,align:'right'});y-=nl*13+5;P.line(L,y+7,Rr,y+7,.4);y-=4}
  y-=8;if(!tot.ku){P.text(466,y,'Nettobetrag',{size:10,align:'right'});P.text(Rr-6,y,eur(tot.net),{size:10,align:'right'});y-=14;P.text(466,y,`zzgl. ${tot.rate} % USt`,{size:10,align:'right'});P.text(Rr-6,y,eur(tot.st),{size:10,align:'right'});y-=14}
  P.line(330,y+9,Rr,y+9,1,'0.1 0.1 0.1');y-=6;P.text(466,y,'Rechnungsbetrag',{size:11.5,bold:true,align:'right'});P.text(Rr-6,y,eur(tot.brutto),{size:11.5,bold:true,align:'right'});y-=34;
- const notes=[tot.ku?'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.':'',r.status==='storniert'?'Diese Rechnung wurde storniert. Es ist kein Betrag zu zahlen.':r.status==='bezahlt'?(r.zahlart==='bar'?'Betrag in bar dankend erhalten':'Betrag dankend erhalten')+(r.bezahltAm?' am '+fmtD(r.bezahltAm):'')+'.':`Bitte überweisen Sie den Betrag innerhalb von ${s.zahlungsziel||14} Tagen unter Angabe der Rechnungsnummer.`,r.notiz||''].filter(Boolean);
+ const notes=[tot.ku?'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.':'',invPayText(r),r.notiz||''].filter(Boolean);
  for(const n of notes){for(const ln of P.wrap(n,Rr-L,10)){if(y<110){P.add();y=780}P.text(L,y,ln,{size:10});y-=14}y-=4}
  if(!(r.status==='bezahlt'))y-=0;y-=10;if(y<110){P.add();y=780}P.text(L,y,'Vielen Dank für Ihr Vertrauen.',{size:10});
  P.line(L,74,Rr,74,.4);[[s.praxisName,s.inhaber],[s.bank,s.iban&&'IBAN '+s.iban,s.bic&&'BIC '+s.bic],[s.steuernr&&'Steuernr. '+s.steuernr,s.web]].forEach((col,ci)=>col.filter(Boolean).forEach((x,i)=>P.text(L+ci*170,62-i*11,x,{size:8,color:GREY})));
@@ -1292,7 +1347,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('i
 document.addEventListener('pointerdown',e=>{if(sugBox.style.display!=='none'&&!sugBox.contains(e.target)&&e.target!==sugInp)sugBox.style.display='none'},true);
 document.addEventListener('input',e=>{if(e.isTrusted&&e.target.matches&&e.target.matches('input.sug'))showSug(e.target)});
 document.addEventListener('focusout',e=>{if(e.target===sugInp)setTimeout(()=>{if(document.activeElement!==sugInp)sugBox.style.display='none'},180)});
-$('#modal').addEventListener('scroll',()=>{sugBox.style.display='none'});
+$('#modal').addEventListener('scroll',()=>{sugBox.style.display='none'},true);
 
 /* ============ Beispieldaten ============ */
 function demo(){const D=n=>iso(addDays(n));const mk=(tb,o)=>{const r={id:uid(),erstellt:new Date().toISOString(),...o};db[tb].push(r);return r};
@@ -1371,7 +1426,7 @@ document.addEventListener('click',async e=>{
   case'impReset':IMP=null;return render();
   case'undo':if(lastSnap&&await confirmBox('Daten auf den Stand vor dem letzten Import zurücksetzen?','Rückgängig')){db=normalize(JSON.parse(lastSnap));lastSnap=null;if(IMP)IMP.result=null;save();render();toast('Import rückgängig gemacht')}return;
   case'voice':return VOICE.on?VOICE.stop():VOICE.start();
-  case'vNext':return VOICE.move(1);case'vPrev':return VOICE.move(-1);case'vStop':return VOICE.stop();
+  case'vGuide':{VOICE.guided=!VOICE.guided;VOICE.bar();if(VOICE.guided&&VOICE.el)VOICE.say(VOICE.label(VOICE.el));return}case'vNext':return VOICE.move(1);case'vPrev':return VOICE.move(-1);case'vStop':return VOICE.stop();
   case'backupNow':{const b=$('#bkBtn');if(pendingBackup&&!backupBusy){const f=pendingBackup;if(await saveFile(f)){db.einstellungen.letztesBackup=new Date().toISOString();save();pendingBackup=null;render();toast('Backup gesichert')}return}if(b){b.disabled=true;b.textContent='Backup wird vorbereitet …'}try{await prepBackup();toast('Backup ist bereit – bitte nochmal tippen')}catch(_){toast('Backup fehlgeschlagen');if(b){b.disabled=false;b.textContent='Backup jetzt sichern'}}return}
   case'backup':{toast('Backup wird erstellt …');try{pendingBackup=await buildBackup();render();toast('Backup bereit – jetzt sichern')}catch(err){toast('Backup fehlgeschlagen')}return}
   case'shareBackup':{const f=pendingBackup;if(!f)return;if(await saveFile(f)){db.einstellungen.letztesBackup=new Date().toISOString();pendingBackup=null;save();render();toast('Backup gesichert')}return}
