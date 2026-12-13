@@ -325,6 +325,7 @@ main .avatar{background:var(--sec);color:var(--sec-i)}
 .mcard>.mh,.mcard>.mf{flex:none}
 .mcard>.mf{position:static}
 @media (max-width:700px){.mcard{max-height:calc(100dvh - 16px)}}
+.locked{opacity:.65;background:#eef0f2!important;pointer-events:none}
 </style>
 </head>
 <body>
@@ -567,7 +568,9 @@ function openForm(tb,id,defs={},after){
  modal(`<form id="frm" class="mcard" novalidate><div class="mh"><h2>${isNew?sc.one+' anlegen':esc(sc.one)+' bearbeiten'}</h2>${['behandlungen','tiere','besitzer','termine'].includes(tb)?`<button type="button" class="btn sm" id="micBtn" data-act="voice" style="margin-left:auto;margin-right:8px">${MIC} Diktieren</button>`:''}<button type="button" class="icon-btn" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
  <div class="mb">${sc.sections.map(([t,fs])=>`<fieldset><legend>${esc(t)}</legend><div class="fgrid">${fs.map(fd=>fieldHTML(fd,rec[fd.k])).join('')}</div></fieldset>`).join('')}</div>
  <div class="mf">${!isNew?`<button type="button" class="btn danger ghost" id="delBtn">${ic('trash',16)} Löschen</button>`:''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn primary">${ic('check',16)} Speichern</button></div></form>`);
- const frm=$('#frm');FORM_LOCK=null;
+ const frm=$('#frm');
+ if(FORM_LOCK){const sel=frm.elements.tierId;if(sel){sel.classList.add('locked');sel.tabIndex=-1;sel.addEventListener('mousedown',e=>e.preventDefault());sel.addEventListener('change',()=>{sel.value=FORM_LOCK0.tierId||'';toast('Abgerechnet – Patient gesperrt')})}}
+ const FORM_LOCK0=FORM_LOCK;FORM_LOCK=null;
  if(tb==='termine'&&!isNew&&old&&mTiere(old).length&&mOffen(old).length&&old.status!=='abgesagt'){const sp=$('#frm .mf .sp');if(sp)sp.insertAdjacentHTML('afterend',`<button type="button" class="btn" style="background:var(--c-behandlungen);color:var(--i-behandlungen);border-color:transparent" data-act="behFromTermin" data-id="${old.id}">${ic('clip',16)} Behandlung eintragen</button>`)}
  if(tb==='besitzer'){const E=frm.elements;let auto=!E.kundennr.value;const upd=()=>{if(!auto)return;const n=nextFreeNr(E.nrTierart.value,E.kontakt.value);if(n)E.kundennr.value=n};E.nrTierart.addEventListener('change',upd);E.kontakt.addEventListener('change',upd);E.kundennr.addEventListener('input',()=>auto=false)}
  if(frm.elements.nb_kundennr){const E=frm.elements,bs=E.besitzerId;let nbAuto=true,grpAuto=true;const nbUpd=()=>{if(bs.value!=='__new')return;if(grpAuto){const c=artCode(E.art.value);E.nb_nrTierart.value=c?NR_TIER.find(x=>x.startsWith(c)):E.nb_nrTierart.value}if(nbAuto)E.nb_kundennr.value=nextFreeNr(E.nb_nrTierart.value,E.nb_kontakt.value)||''};E.art.addEventListener('change',nbUpd);E.nb_kontakt.addEventListener('change',nbUpd);E.nb_nrTierart.addEventListener('change',()=>{grpAuto=false;nbUpd()});bs.addEventListener('change',nbUpd);E.nb_kundennr.addEventListener('input',()=>nbAuto=false)}
@@ -849,9 +852,13 @@ function openInvoice(id,defs={}){
  <p class="hint" style="margin:0">${r.ku?'Kleinunternehmerregelung (§ 19 UStG) – ohne Umsatzsteuer.':'Zzgl. '+esc(r.mwst)+' % USt.'} Ändern unter Einstellungen.</p></div>
  <div class="mf">${!isNew?`<button type="button" class="btn danger ghost" id="idel">${ic('trash',16)} Löschen</button>`:''}<span class="sp"></span><button type="button" class="btn" id="iprint">${ic('share',16)} PDF teilen / drucken</button><button class="btn primary">${ic('check',16)} Speichern</button></div></form>`);
  const fm=$('#ifrm');
+ const PAIDLOCK=!isNew&&old&&old.status==='bezahlt';
+ if(PAIDLOCK){const sel=fm.elements.besitzerId;sel.classList.add('locked');sel.tabIndex=-1;sel.addEventListener('mousedown',e=>e.preventDefault());sel.addEventListener('change',()=>{sel.value=old.besitzerId||'';toast('Bezahlte Rechnung – Empfänger gesperrt')});
+  $$('#posb input').forEach(i=>{i.readOnly=true;i.classList.add('locked')});$$('#posb button, #ifrm [data-act=addpos]').forEach(b=>b.style.display='none');
+  $('#ifrm fieldset').insertAdjacentHTML('beforebegin',`<div class="warnbox" style="background:var(--acc-soft);color:var(--ink);font-weight:400">${ic('check',16)} <b>Bezahlt${old.bezahltAm?' am '+esc(fmtD(old.bezahltAm)):''}.</b> Empfänger, Tiere und Leistungen sind gesperrt. Hinweis, Versand- und Buchhaltungs-Haken bleiben änderbar. Für eine Korrektur die Rechnung stornieren und neu erstellen.</div>`)}
  const readPos=()=>$$('#posb tr').map(tr=>{const o={text:$('.pt',tr).value.trim(),menge:num($('.pm',tr).value)||0,preis:num($('.pp',tr).value)};const ptr=$('.ptr',tr);if(ptr&&ptr.value.trim())o.tier=ptr.value.trim();const pe=$('.pe',tr);if(pe&&num(pe.value)!=='')o.einkauf=num(pe.value);return o}).filter(p=>p.text||p.preis!=='');
  const collect0=()=>({...r,besitzerId:fm.elements.besitzerId.value,tierId:fm.elements.tierId.value,nr:fm.elements.nr.value.trim(),datum:fm.elements.datum.value,status:fm.elements.status.value,bezahltAm:fm.elements.bezahltAm.value,_e:0,zahlart:fm.elements.zahlart.value,versendetAm:fm.elements.vers.checked?(r.versendetAm||today()):'',buchhaltungAm:fm.elements.buch.checked?(r.buchhaltungAm||today()):'',notiz:fm.elements.notiz.value.trim(),positionen:readPos()});
- const collect=()=>{const o=collect0();delete o._e;if(o.status==='Entwurf'&&o.datum&&r.status==='Entwurf'&&!r.datum)o.status='offen';const nm=[...new Set(o.positionen.flatMap(p=>String(p.tier||'').split(/\s*&\s*/)).filter(Boolean))];const ts=nm.map(n=>db.tiere.find(t=>t.besitzerId===o.besitzerId&&ci(t.name)===ci(n))).filter(Boolean);if(ts.length){o.tierId=ts[0].id;o.mitTiere=ts.slice(1).map(t=>t.id)}return o};
+ const collect=()=>{const o=collect0();delete o._e;if(PAIDLOCK){o.besitzerId=old.besitzerId;o.tierId=old.tierId;o.mitTiere=old.mitTiere;o.positionen=JSON.parse(JSON.stringify(old.positionen||[]));return o}if(o.status==='Entwurf'&&o.datum&&r.status==='Entwurf'&&!r.datum)o.status='offen';const nm=[...new Set(o.positionen.flatMap(p=>String(p.tier||'').split(/\s*&\s*/)).filter(Boolean))];const ts=nm.map(n=>db.tiere.find(t=>t.besitzerId===o.besitzerId&&ci(t.name)===ci(n))).filter(Boolean);if(ts.length){o.tierId=ts[0].id;o.mitTiere=ts.slice(1).map(t=>t.id)}return o};
  const upd=()=>{const t=invTotal(collect());$('#tots').innerHTML=t.ku?`<span class="g">Gesamt</span><span class="g">${eur(t.brutto)}</span>`:`<span>Netto</span><span>${eur(t.net)}</span><span>USt ${t.rate} %</span><span>${eur(t.st)}</span><span class="g">Gesamt</span><span class="g">${eur(t.brutto)}</span>`};
  upd();fm.addEventListener('input',upd);
  let nrTouched=false;fm.elements.nr.addEventListener('input',()=>nrTouched=true);
@@ -1114,67 +1121,94 @@ const MIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 const SPELL={a:'a',ah:'a',anton:'a',aachen:'a',b:'b',be:'b',bee:'b',berta:'b',bertha:'b',berlin:'b',c:'c',ce:'c',zeh:'c',cäsar:'c',caesar:'c',chemnitz:'c',d:'d',de:'d',dee:'d',dora:'d',düsseldorf:'d',e:'e',eh:'e',emil:'e',essen:'e',f:'f',ef:'f',eff:'f',friedrich:'f',frankfurt:'f',g:'g',ge:'g',geh:'g',gustav:'g',goslar:'g',h:'h',ha:'h',heinrich:'h',hamburg:'h',i:'i',ih:'i',ida:'i',ingelheim:'i',j:'j',jot:'j',julius:'j',jena:'j',k:'k',ka:'k',kaufmann:'k',köln:'k',l:'l',el:'l',ell:'l',ludwig:'l',leipzig:'l',m:'m',em:'m',emm:'m',martha:'m',marta:'m',münchen:'m',n:'n',en:'n',enn:'n',nordpol:'n',nürnberg:'n',o:'o',oh:'o',otto:'o',offenbach:'o',p:'p',pe:'p',peh:'p',paula:'p',potsdam:'p',q:'q',ku:'q',kuh:'q',quelle:'q',quickborn:'q',r:'r',er:'r',err:'r',richard:'r',rostock:'r',s:'s',es:'s',ess:'s',samuel:'s',siegfried:'s',salzwedel:'s',t:'t',te:'t',teh:'t',theodor:'t',tübingen:'t',u:'u',uh:'u',ulrich:'u',unna:'u',v:'v',vau:'v',viktor:'v',völklingen:'v',w:'w',we:'w',weh:'w',wilhelm:'w',wuppertal:'w',x:'x',ix:'x',xanthippe:'x',xanten:'x',y:'y',ypsilon:'y',z:'z',zett:'z',zet:'z',zacharias:'z',zeppelin:'z',zwickau:'z','ä':'ä',ärger:'ä','ö':'ö',ökonom:'ö','ü':'ü',übermut:'ü','ß':'ß',eszett:'ß',scharfes:'',
  bindestrich:'-',strich:'-',minus:'-',punkt:'.',null:'0',eins:'1',zwei:'2',drei:'3',vier:'4',fünf:'5',sechs:'6',sieben:'7',acht:'8',neun:'9'};
 const VALIAS={anlass:['anlass','vorstellungsgrund','grund'],anamnese:['anamnese','vorgeschichte'],befund:['befund','untersuchung'],diagnose:['diagnose','einschätzung'],therapie:['maßnahmen','massnahmen','maßnahme','therapie'],mittel:['mittel','medikament','medikamente','medikamentengabe','medikation','dosierung','arznei'],empfehlung:['empfehlung','empfehlungen'],notizen:['notiz','notizen'],notiz:['notiz','notizen','hinweis'],titel:['kurzinfo','titel'],name:['name'],rasse:['rasse'],farbe:['farbe'],vorerkrankungen:['vorerkrankung','vorerkrankungen'],allergien:['allergie','allergien'],fuetterung:['fütterung','futter'],haltung:['haltung'],medikamente:['dauermedikation']};
-const VOICE={on:false,rec:null,el:null,hist:[],guided:false,speaking:false,spell:false,caps:false,capNext:false,
+const LOWERW=new Set('frisst trinkt läuft lahmt liegt steht ist hat war waren wird wurde sind und oder aber mit ohne seit bei nach vor auf in im am an zu zum zur nicht kein keine keinen sehr leicht stark wenig viel viele gut schlecht links rechts vorne vorn hinten beidseitig wieder noch schon auch dann danach deutlich etwas bitte täglich morgens mittags abends nachts mal einmal zweimal dreimal die der das den dem des ein eine einen einem einer er sie es seine ihre wegen sowie bzw zusätzlich weiterhin vermehrt vermindert gelegentlich selten häufig'.split(' '));
+const VOICE={on:false,rec:null,el:null,hist:[],guided:false,speaking:false,spell:false,caps:false,capNext:false,fresh:null,spellStart:null,
  form(){return $('#modal form')},
- fields(){const f=this.form();if(!f)return[];return[...f.querySelectorAll('textarea, input[type=text], input:not([type])')].filter(x=>x.name&&!x.readOnly&&!x.disabled&&x.offsetParent&&!['kundennr'].includes(x.name)&&!x.closest('.posrow,.ptable,[data-pos]'))},
+ fields(){const f=this.form();if(!f)return[];return[...f.querySelectorAll('textarea, input[type=text], input:not([type])')].filter(x=>x.name&&!x.readOnly&&!x.disabled&&x.offsetParent&&!['kundennr','nr'].includes(x.name))},
  label(x){const l=x.closest('.fld')?.querySelector('label');return l?l.textContent.replace('*','').replace(/\(.*?\)/g,'').trim():x.name},
- set(x,speak){if(this.el)this.el.classList.remove('vfocus');this.el=x;this.fresh=x;if(!x)return;x.classList.add('vfocus');x.scrollIntoView({block:'center',behavior:'smooth'});this.bar();if(this.guided&&speak!==false)this.say(this.label(x)+(x.value.trim()?' – schon ausgefüllt. Ergänzen oder weiter.':''))},
- move(d){const fs=this.fields();if(!fs.length)return;let i=fs.indexOf(this.el);if(this.guided&&d>0){const nx=fs.slice(i+1).find(x=>!x.value.trim());if(nx)return this.set(nx);this.set(null);this.say('Alle Felder sind ausgefüllt. Sagen Sie stopp zum Beenden, oder einen Feldnamen.');return}i=Math.max(0,Math.min(fs.length-1,i+d));this.set(fs[i])},
+ set(x,speak){if(this.el)this.el.classList.remove('vfocus');this.el=x;this.fresh=x;this.spellStart=null;if(!x){this.bar();return}x.classList.add('vfocus');x.scrollIntoView({block:'center',behavior:'smooth'});this.bar();if(this.guided&&speak!==false)this.say(this.label(x)+(x.value.trim()?' – schon ausgefüllt. Ergänzen oder weiter.':''))},
+ move(d){const fs=this.fields();if(!fs.length)return;let i=fs.indexOf(this.el);if(this.guided&&d>0){const nx=fs.slice(i+1).find(x=>!x.value.trim());if(nx)return this.set(nx);this.say('Alle Felder sind ausgefüllt. Sagen Sie stopp zum Beenden, oder einen Feldnamen.');return}i=i<0?0:Math.max(0,Math.min(fs.length-1,i+d));this.set(fs[i])},
  bar(t){let b=$('#vbar');if(!b){b=document.createElement('div');b.id='vbar';document.body.appendChild(b)}if(!this.on){b.remove();return}
-  const help=this.spell?`Buchstabieren: Buchstaben oder Anton, Berta … · „groß“ + Buchstabe · „Großbuchstaben“ / „Kleinbuchstaben“ · „neues Wort“ beendet`:'Befehle: „weiter“, „zurück“, Feldname, „neue Zeile“, „löschen“, „buchstabieren“, „vorlesen“, „stopp“';
+  const help=this.spell?`Buchstabieren: Buchstaben oder Anton, Berta … · „groß“ + Buchstabe · „Großbuchstaben“ / „Kleinbuchstaben“ · „neues Wort“ beendet`:'„weiter“ · „zurück“ · Feldname · „neue Zeile“ · „löschen“ · „groß“/„klein“ · „buchstabieren“ · „stopp“';
   b.innerHTML=`<span class="vdot"${this.spell?' style="background:#7b4bd1"':''}></span><div class="grow"><b>${this.spell?'Buchstabieren'+(this.caps?' · GROSS':''):'Diktat'} → ${esc(this.el?this.label(this.el):'–')}</b><div class="small" id="vint">${esc(t||help)}</div></div><button type="button" class="btn sm${this.guided?' primary':''}" data-act="vGuide" title="Felder ansagen">${this.guided?'🔊 an':'🔊'}</button><button type="button" class="btn sm" data-act="vPrev">◀</button><button type="button" class="btn sm" data-act="vNext">▶</button><button type="button" class="btn sm primary" data-act="vStop">Stopp</button>`},
- say(t){if(!window.speechSynthesis)return;t=String(t).replace(/\s*\/\s*/g,', ').replace(/&/g,' und ');try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;this.speaking=true;try{this.rec&&this.rec.abort()}catch(_){}
+ say(t){if(!window.speechSynthesis)return;t=String(t).replace(/\s*\/\s*/g,', ').replace(/&/g,' und ');try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;this.speaking=true;const r=this.rec;this.rec=null;try{r&&r.abort()}catch(_){}
   let done=false;const fin=()=>{if(done)return;done=true;this.speaking=false;if(this.on)this.listen()};u.onend=u.onerror=fin;setTimeout(fin,t.length*110+2500);speechSynthesis.speak(u)}catch(_){this.speaking=false}},
- listen(){if(!this.on||this.speaking)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();this.rec=r;r.lang='de-DE';r.continuous=true;r.interimResults=true;
-  r.onresult=e=>{if(this.rec!==r)return;let it='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(res.isFinal){if(!res._done){res._done=1;this.handle(res[0].transcript)}}else it+=res[0].transcript}const v=$('#vint');if(v&&it&&this.on)v.textContent='… '+it};
+ /* iOS: je Äußerung eine eigene Erkennung (zuverlässiger als continuous), Zwischenergebnis wird nach kurzer Pause übernommen */
+ listen(){if(!this.on||this.speaking)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();this.rec=r;r.lang='de-DE';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+  let done=false,timer=null,lastTxt='';const commit=txt=>{if(done)return;done=true;clearTimeout(timer);if(this.rec===r){this.handle(txt)}try{r.abort()}catch(_){}};
+  r.onresult=e=>{if(done||this.rec!==r)return;let txt='',fin=false;for(let i=0;i<e.results.length;i++){txt+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true}
+   txt=txt.trim();if(fin)return commit(txt);const v=$('#vint');if(v&&txt)v.textContent='… '+txt;if(txt!==lastTxt){lastTxt=txt;clearTimeout(timer);timer=setTimeout(()=>commit(lastTxt),1400)}};
   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Mikrofon nicht erlaubt – in den Einstellungen freigeben');this.stop()}};
-  r.onend=()=>{if(this.rec===r&&this.on&&!this.speaking)setTimeout(()=>{if(this.rec===r&&this.on&&!this.speaking)this.listen()},150)};try{r.start()}catch(_){}},
+  r.onend=()=>{clearTimeout(timer);if(!done&&lastTxt){done=true;if(this.rec===r)this.handle(lastTxt)}if(this.rec===r&&this.on&&!this.speaking)setTimeout(()=>{if(this.rec===r&&this.on&&!this.speaking)this.listen()},120)};
+  try{r.start()}catch(_){setTimeout(()=>{if(this.rec===r&&this.on)this.listen()},500)}},
  start(guided){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){modal(`<div class="mcard narrow"><div class="mh"><h2>Spracheingabe</h2><button class="icon-btn" data-act="close">${ic('x')}</button></div><div class="mb"><p>Die Spracherkennung ist in diesem Modus nicht verfügbar. Sie können trotzdem diktieren: in ein Feld tippen und auf der Tastatur das <b>Mikrofon</b> antippen.</p></div></div>`);return}
   this.on=true;this.hist=[];this.spell=false;this.guided=!!guided;const ff=this.fields();const act=document.activeElement;
   const first=ff.includes(act)?act:(ff.find(x=>!x.value.trim()&&x.tagName==='TEXTAREA')||ff.find(x=>!x.value.trim())||ff[0]);
+  try{act&&act.blur&&act.blur()}catch(_){}
   const m=$('#micBtn');if(m){m.classList.add('primary');m.innerHTML=MIC+' Hört zu …'}
   this.set(first,false);this.bar();if(this.guided)this.say('Diktat gestartet. '+(first?this.label(first):''));else this.listen()},
- stop(){this.on=false;this.spell=false;const r=this.rec;this.rec=null;try{r&&r.abort()}catch(_){}try{r&&r.stop()}catch(_){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}if(this.el)this.el.classList.remove('vfocus');this.el=null;this.bar();const m=$('#micBtn');if(m){m.classList.remove('primary');m.innerHTML=MIC+' Diktieren'}toast('Diktat beendet')},
- find(w){w=w.toLowerCase();return this.fields().find(x=>(VALIAS[x.name]||[]).includes(w)||this.label(x).toLowerCase()===w||this.label(x).toLowerCase().split(/[ /&–-]+/)[0]===w)},
+ stop(){this.on=false;this.spell=false;const r=this.rec;this.rec=null;try{r&&r.abort()}catch(_){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}if(this.el)this.el.classList.remove('vfocus');this.el=null;this.bar();const m=$('#micBtn');if(m){m.classList.remove('primary');m.innerHTML=MIC+' Diktieren'}toast('Diktat beendet')},
+ find(w){w=String(w||'').toLowerCase().replace(/[^a-zäöüß ]/g,'').trim();if(!w)return null;const fs=this.fields();
+  return fs.find(x=>(VALIAS[x.name]||[]).includes(w))||fs.find(x=>this.label(x).toLowerCase()===w)||fs.find(x=>this.label(x).toLowerCase().split(/[ /&–-]+/).filter(Boolean).includes(w))||(w.length>=6?fs.find(x=>(VALIAS[x.name]||[]).some(a=>a.length>=6&&(w.startsWith(a)||a.startsWith(w)))):null)},
  fire(x){x.dispatchEvent(new Event('input',{bubbles:true}))},
- undo(){const x=this.el;for(let i=this.hist.length-1;i>=0;i--){const h=this.hist[i];if(h.el!==x)continue;this.hist.splice(i,1);if(x.value.endsWith(h.add)){x.value=x.value.slice(0,-h.add.length);this.fire(x)}return}
-  if(x&&x.value.trim()){const v=x.value.replace(/\s+$/,'');const m=v.match(/^([\s\S]*?[.!?\n])[^.!?\n]+[.!?]?$/);x.value=m?m[1]:'';this.fire(x)}},
- handle(raw){if(!this.on||this.speaking)return;let t=raw.trim();if(!t)return;const c=t.toLowerCase().replace(/[.,!?:;]/g,'').trim();
-  if(/(^|\s)(stopp|stop|diktat beenden|diktat ende)$/.test(c)){const rest=t.replace(/\s*(stopp|stop|diktat beenden|diktat ende)[.!]?\s*$/i,'');if(rest&&rest.length<t.length&&!/^(stopp|stop)$/i.test(c))this.write(rest);return this.stop()}
+ undo(){const x=this.el;if(!x)return;for(let i=this.hist.length-1;i>=0;i--){const h=this.hist[i];if(h.el!==x)continue;this.hist.splice(i,1);if(x.value.endsWith(h.add)){x.value=x.value.slice(0,-h.add.length);this.fire(x);return}break}
+  if(x.value.trim()){const v=x.value.replace(/\s+$/,'');const m=v.match(/^([\s\S]*[.!?\n])[^.!?\n]+[.!?]?$/);x.value=m?m[1]:'';this.fire(x)}},
+ recase(up){const x=this.el;if(!x)return;const h=[...this.hist].reverse().find(h=>h.el===x);if(!h||!x.value.endsWith(h.add))return;const i=x.value.length-h.add.length;const m=h.add.match(/^([\s.,]*)(\S)/);if(!m)return;const k=i+m[1].length;const ch=up?x.value[k].toUpperCase():x.value[k].toLowerCase();x.value=x.value.slice(0,k)+ch+x.value.slice(k+1);h.add=x.value.slice(i);this.fire(x)},
+ handle(raw){if(!this.on||this.speaking)return;let t=String(raw||'').trim();if(!t)return;const v=$('#vint');if(v)v.textContent='✓ '+t;
+  const c=t.toLowerCase().replace(/[.,!?:;]/g,'').replace(/\s+/g,' ').trim();
+  if(/(^|\s)(stopp|stop|diktat beenden|diktat ende|ende diktat)$/.test(c)){const rest=t.replace(/[\s,]*(stopp|stop|diktat beenden|diktat ende|ende diktat)[.!]*\s*$/i,'').trim();if(rest){if(this.spell)this.spellIn(rest.toLowerCase().replace(/[.,!?:;]/g,''));else this.handle2(rest)}return this.stop()}
   if(this.spell)return this.spellIn(c);
-  if(/^(weiter|nächstes feld|nächstes|nächste|weiter bitte|nächster)$/.test(c))return this.move(1);
-  if(/^(zurück|vorheriges feld|voriges feld)$/.test(c))return this.move(-1);
-  if(/^((löschen|lösche|rückgängig)\s*)+$/.test(c)){const n=c.split(/\s+/).length;for(let i=0;i<n;i++)this.undo();return}
-  if(/^(buchstabieren|buchstabiere|ich buchstabiere)$/.test(c)){this.spell=true;this.caps=false;this.capNext=false;this.spellStart=null;this.bar();return}
+  this.handle2(t)},
+ handle2(t){const c=t.toLowerCase().replace(/[.,!?:;]/g,'').replace(/\s+/g,' ').trim();
+  if(/^(weiter|weiter bitte|nächstes feld|nächstes|nächste|nächste feld|nächster|nächstes feld bitte|feld weiter|vor|vorwärts)$/.test(c))return this.move(1);
+  if(/^(zurück|vorheriges feld|voriges feld|vorheriges|feld zurück)$/.test(c))return this.move(-1);
+  if(/^((löschen|lösche|rückgängig|lösch)\s*)+$/.test(c)){const n=c.split(/\s+/).length;for(let i=0;i<n;i++)this.undo();return}
+  if(/^(klein|kleinschreiben|klein schreiben|kleingeschrieben)$/.test(c))return this.recase(false);
+  if(/^(groß|gross|großschreiben|groß schreiben|großgeschrieben)$/.test(c))return this.recase(true);
+  if(/^(buchstabieren|buchstabiere|ich buchstabiere|buchstabier)$/.test(c)){this.spell=true;this.caps=false;this.capNext=false;this.spellStart=null;this.bar();return}
+  if(/^buchstabieren /.test(c)){this.spell=true;this.caps=false;this.capNext=false;this.spellStart=null;this.spellIn(c.replace(/^buchstabieren /,''));return}
   if(/^(vorlesen|lies vor|was steht da)$/.test(c)){if(this.el)this.say(this.el.value.trim()?this.label(this.el)+': '+this.el.value:this.label(this.el)+' ist leer.');return}
   if(/^(ansagen|felder ansagen|geführt|was fehlt)$/.test(c)){this.guided=true;const e=this.fields().filter(x=>!x.value.trim());this.bar();this.say(e.length?'Noch offen: '+e.map(x=>this.label(x)).join(', ')+'.':'Alle Felder sind ausgefüllt.');return}
   if(/^(ansage aus|leise)$/.test(c)){this.guided=false;this.bar();return}
-  const m=c.match(/^(?:feld |gehe zu |zu )?([a-zäöüß]+)(?:\s+(.*))?$/);
-  if(m){const tgt=this.find(m[1]);if(tgt){if(tgt!==this.el){this.set(tgt,!m[2]);const rest=t.replace(/^(?:feld |gehe zu |zu )?\S+[.,:;]?\s*/i,'');if(rest)this.write(rest);return}if(!m[2])return}}
+  /* Feldwechsel: „Befund“, „Feld Befund“, „gehe zu Befund“, auch mit Text dahinter */
+  let m=c.match(/^(?:feld |gehe zu |zu |ins feld |in feld )?([a-zäöüß]+)(?: (.*))?$/);
+  if(m){const tgt=this.find(m[1]);if(tgt){const rest=t.replace(/^\s*(?:feld |gehe zu |zu |ins feld |in feld )?[^\s.,:;]+[.,:;]?\s*/i,'');if(tgt!==this.el)this.set(tgt,!rest);if(rest)this.handle2(rest);return}}
+  /* mitten im Text: „… nächstes Feld …“ / „… Feld Befund …“ */
+  m=t.match(/^(.*?)[\s,.]+(nächstes feld|weiter zum nächsten feld|feld ([a-zäöüß]+))[.,]?(?:\s+(.*))?$/i);
+  if(m&&m[1].trim()){const tgt=m[3]?this.find(m[3]):'next';if(tgt){this.write(m[1]);if(tgt==='next')this.move(1);else this.set(tgt,false);if(m[4])this.handle2(m[4]);return}}
   this.write(t)},
- spellIn(c){const x=this.el;if(!x)return;let out='';const w=c.split(/\s+/);
-  for(let i=0;i<w.length;i++){const k=w[i];
-   if(k==='neues'&&w[i+1]==='wort'){i++;this.spell=false;this.bar();if(out){this.put(out);out=''}this.put(' ',true);continue}
-   if(k==='leerzeichen'){out+=' ';continue}
-   if(/^großbuchstaben$/.test(k)){this.caps=true;continue}if(/^kleinbuchstaben$|^klein$/.test(k)){this.caps=false;continue}
-   if(/^(groß|großbuchstabe|großes)$/.test(k)){this.capNext=true;continue}
-   if(k==='buchstabieren'&&w[i+1]==='ende'){i++;this.spell=false;continue}
-   if(k==='umlaut'){continue}
-   let ch=SPELL[k];if(ch==null&&/^[a-zäöüß]$/.test(k))ch=k;if(ch==null)continue;
-   if(/[a-zäöü]/.test(ch)&&(this.caps||this.capNext))ch=ch.toUpperCase();this.capNext=false;out+=ch}
+ spellIn(c){const x=this.el;if(!x)return;let out='';const w=c.toLowerCase().replace(/[.,!?:;]/g,' ').split(/[\s]+/).filter(Boolean);
+  for(let i=0;i<w.length;i++){let k=w[i];
+   if((k==='neues'||k==='neuer'||k==='nächstes')&&/^wort/.test(w[i+1]||'')){i++;if(out){this.put(out);out=''}this.spell=false;this.put(' ',true);continue}
+   if(k==='leerzeichen'||k==='abstand'){out+=' ';continue}
+   if(/^(großbuchstaben|grossbuchstaben|alles groß|großschreibung)$/.test(k)){this.caps=true;continue}
+   if(/^(kleinbuchstaben|kleinschreibung)$/.test(k)){this.caps=false;continue}
+   if(/^(groß|gross|große|großes|großer|großen|großbuchstabe|grossbuchstabe)$/.test(k)){this.capNext=true;continue}
+   if(/^(klein|kleine|kleines|kleiner|kleinbuchstabe)$/.test(k)){this.capNext=false;this.lowNext=true;continue}
+   if(k==='buchstabieren'&&/^(ende|beenden)/.test(w[i+1]||'')){i++;this.spell=false;continue}
+   if(k==='umlaut'||k==='wie'||k==='buchstabe'||k==='buchstaben'||k==='scharfes')continue;
+   let ch=SPELL[k];
+   if(ch==null&&/^[a-zäöüß]$/.test(k))ch=k;
+   if(ch==null&&/^([a-zäöü]-)+[a-zäöü]$/.test(k))ch=k.replace(/-/g,'');
+   if(ch==null)continue;
+   const up=(this.caps&&!this.lowNext)||this.capNext;ch=up?ch.toUpperCase():ch;this.capNext=false;this.lowNext=false;out+=ch}
   if(out)this.put(out);this.bar()},
- put(t,space){const x=this.el;let v=x.value;if(space){if(v&&!/\s$/.test(v)){x.value=v+' ';this.hist.push({el:x,add:' '})}this.fire(x);return}
-  const add=(this.spellStart===x||!v||/[\s\n(-]$/.test(v)?'':' ')+t;this.spellStart=x;x.value=v+add;this.hist.push({el:x,add});this.fire(x)},
- write(t){const x=this.el;if(!x)return;this.spellStart=null;if(this.fresh===x){this.fresh=null;if(x.value.trim()&&!/[.!?:\n]\s*$/.test(x.value)){x.value=x.value.replace(/\s+$/,'')+'.';}}
+ put(t,space){const x=this.el;let v=x.value;if(space){if(v&&!/\s$/.test(v)){x.value=v+' ';this.hist.push({el:x,add:' '})}this.spellStart=null;this.fire(x);return}
+  const add=(this.spellStart===x||!v||/[\s\n(-]$/.test(v)?'':' ')+t;this.spellStart=x;this.fresh=null;x.value=v+add;this.hist.push({el:x,add});this.fire(x)},
+ write(t){const x=this.el;if(!x)return;this.spellStart=null;
+  if(this.fresh===x){this.fresh=null;if(x.value.trim()&&!/[.!?:\n]\s*$/.test(x.value))x.value=x.value.replace(/\s+$/,'')+'.'}
   t=' '+t.trim()+' ';
-  t=t.replace(/\s+(neuer absatz|absatz)\s+/gi,'\n\n').replace(/\s+(neue zeile|nächste zeile|zeilenumbruch)[.,]?\s+/gi,'\n')
-   .replace(/\s+(fragezeichen)\b/gi,'?').replace(/\s+(ausrufezeichen)\b/gi,'!').replace(/\s+(doppelpunkt)\b/gi,':').replace(/\s+(semikolon)\b/gi,';').replace(/\s+(komma)\b/gi,',').replace(/\s+(punkt)(?=\s|$)/gi,'.')
-   .replace(/[ \t]+([.,;:!?])/g,'$1').replace(/[ \t]*\n[ \t]*/g,'\n').replace(/^[ \t]+|[ \t]+$/g,'');
+  t=t.replace(/\s+(neuer absatz|absatz)[.,]?(?=\s)/gi,'\n\n').replace(/\s+(neue zeile|nächste zeile|zeilenumbruch)[.,]?(?=\s)/gi,'\n')
+   .replace(/\s+(fragezeichen)(?=\s|$)/gi,'?').replace(/\s+(ausrufezeichen)(?=\s|$)/gi,'!').replace(/\s+(doppelpunkt)(?=\s|$)/gi,':').replace(/\s+(semikolon)(?=\s|$)/gi,';').replace(/\s+(komma)(?=\s|$)/gi,',').replace(/\s+(punkt)(?=\s|$)/gi,'.')
+   .replace(/\s+(groß|gross)\s+([a-zäöü])/gi,(m0,a,b)=>' '+b.toUpperCase()).replace(/\s+klein\s+([A-ZÄÖÜ])/g,(m0,b)=>' '+b.toLowerCase())
+   .replace(/[ \t]+([.,;:!?])/g,'$1').replace(/([.,;:!?])(?=[A-Za-zÄÖÜäöü])/g,'$1 ').replace(/[ \t]*\n[ \t]*/g,'\n').replace(/^[ \t]+|[ \t]+$/g,'');
   if(!t)return;let v=x.value;
-  if(/^\n/.test(t)){v=v.replace(/[ \t]+$/,'')}
+  if(/^\n/.test(t))v=v.replace(/[ \t]+$/,'');
   const needCap=!v.trim()||/[.!?\n]\s*$/.test(v);
-  t=t.replace(/(^|[.!?]\s+|\n)([a-zäöü])/g,(m0,p1,p2)=>(p1===''&&!needCap)?m0:p1+p2.toUpperCase());
-  const sep=(!v||/[\s\n]$/.test(v)||/^[.,;:!?\n]/.test(t))?'':' ';const add=sep+t;x.value=v+add;this.hist.push({el:x,add});this.fire(x);this.bar()}};
+  if(needCap)t=t.replace(/^([^A-Za-zÄÖÜäöü]*)([a-zäöü])/,(m0,a,b)=>a+b.toUpperCase());
+  else{const fw=(t.match(/^([A-ZÄÖÜ][a-zäöüß]+)/)||[])[1];if(fw&&LOWERW.has(fw.toLowerCase()))t=fw.toLowerCase()+t.slice(fw.length)}
+  t=t.replace(/([.!?]\s+|\n)([a-zäöü])/g,(m0,a,b)=>a+b.toUpperCase());
+  const sep=(!v||/[\s\n]$/.test(v)||/^[.,;:!?\n]/.test(t))?'':' ';const add=sep+t;x.value=v+add;this.hist.push({el:x,add});this.fire(x)}};
 document.addEventListener('focusin',e=>{if(VOICE.on&&e.target.closest&&e.target.closest('#modal form')&&VOICE.fields().includes(e.target))VOICE.set(e.target,false)});
 let backupBusy=null;
 function backupCounts(d,nf){return`${d.besitzer.length} Besitzer · ${d.tiere.length} Tiere · ${d.behandlungen.length} Behandlungen · ${d.rechnungen.length} Rechnungen · ${d.termine.length} Termine · ${d.fahrten.length} Fahrten · ${nf} Anhänge`}
