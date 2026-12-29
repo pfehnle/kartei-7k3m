@@ -701,7 +701,7 @@ function renderNav(){
 }
 function sideFoot(){
  const lb=db.einstellungen.letztesBackup;const days=lb?Math.floor((Date.now()-new Date(lb))/864e5):null;
- $('#sidefoot').innerHTML=`${storageOK?'Daten liegen <b>nur auf diesem Gerät</b>.':'<span class="alert">Browser-Speicher nicht verfügbar – Daten gehen beim Schließen verloren.</span>'}<br>${lb?`Letztes Backup: <b>${fmtD(lb.slice(0,10))}</b>${days>14?' <span class="alert">– bitte neu sichern</span>':''}`:'<span class="alert">Noch kein Backup erstellt.</span>'} <a href="#einstellungen" style="color:var(--side-on)">Sichern</a><div style="margin-top:6px;opacity:.6">App-Version 42</div>`;
+ $('#sidefoot').innerHTML=`${storageOK?'Daten liegen <b>nur auf diesem Gerät</b>.':'<span class="alert">Browser-Speicher nicht verfügbar – Daten gehen beim Schließen verloren.</span>'}<br>${lb?`Letztes Backup: <b>${fmtD(lb.slice(0,10))}</b>${days>14?' <span class="alert">– bitte neu sichern</span>':''}`:'<span class="alert">Noch kein Backup erstellt.</span>'} <a href="#einstellungen" style="color:var(--side-on)">Sichern</a><div style="margin-top:6px;opacity:.6">App-Version 43</div>`;
 }
 function render(){
  renderNav();sideFoot();
@@ -801,7 +801,7 @@ function tbodyHTML(tb){let rows=listRows(tb);const go=tb==='besitzer'?'kunde':tb
  if(!rows.length)return`<tr><td colspan="9" class="empty">${db[tb].length?'Keine Treffer.':'Noch keine Einträge. Lege den ersten an oder importiere deine Daten.'}</td></tr>`;
  return rows.map(r=>`<tr ${go?`data-go="${go}-${r.id}"`:`data-edit="${tb}:${r.id}"`}>${COLS[tb].map(c=>`<td class="${c[3]||''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}
 function vList(tb){const st=listState[tb],sc=S[tb];
- return`<div class="head"><div><h1>${sc.label}</h1><p>${tb==='artikel'?'Ihre Preisliste: Änderungen gelten nur für neue Einträge – alte Behandlungen und Rechnungen bleiben unverändert.':db[tb].length+' Einträge'}</p></div><div class="actions"><button class="btn primary" data-new="${tb}">${ic('plus',16)} ${sc.one} anlegen</button></div></div>
+ return`<div class="head"><div><h1>${sc.label}</h1><p>${tb==='artikel'?'Ihre Preisliste: Änderungen gelten nur für neue Einträge – alte Behandlungen und Rechnungen bleiben unverändert.':db[tb].length+' Einträge'}</p></div><div class="actions">${tb==='tiere'?`<label class="btn">${ic('up',16)} Patientenbogen einlesen<input type="file" accept="application/pdf,.pdf" hidden data-bogen="1"></label>`:''}<button class="btn primary" data-new="${tb}">${ic('plus',16)} ${sc.one} anlegen</button></div></div>
  <div class="toolbar"><input type="search" id="lq" placeholder="In ${sc.label} suchen …" value="${esc(st.q)}">${tb==='artikel'?`<select id="ltyp" class="inp" style="width:auto;min-height:44px"><option value="">Alle</option><option${st.typ==='Leistung'?' selected':''}>Leistung</option><option${st.typ==='Artikel'?' selected':''}>Artikel</option></select>`:''}${tb==='tiere'||tb==='artikel'?`<label class="chk"><input type="checkbox" id="inakt"${st.inakt?' checked':''}> inaktive zeigen</label>`:''}${tb==='artikel'?`<label class="chk"><input type="checkbox" id="lgrp"${st.grp?' checked':''}> nach Kategorie gruppieren</label>`:''}<span class="muted small" id="lcount"></span></div>${tb==='artikel'?(()=>{const m=new Map();db.artikel.filter(a=>st.inakt||a.aktiv!==false).forEach(a=>{const k=a.kategorie||'Ohne Kategorie';m.set(k,(m.get(k)||0)+1)});return`<div class="chips" style="margin:-4px 0 12px"><button class="chip${!st.kat?' on':''}" data-lkat="">Alle Kategorien</button>${[...m.keys()].sort((a,b)=>a==='Ohne Kategorie'?1:b==='Ohne Kategorie'?-1:a.localeCompare(b,'de')).map(k=>`<button class="chip${st.kat===k?' on':''}" data-lkat="${esc(k)}">${esc(k)} <span class="muted">${m.get(k)}</span></button>`).join('')}</div>`})():''}
  <div class="tablewrap"><table class="stack"><thead><tr>${COLS[tb].map((c,i)=>`<th data-sort="${i}" class="${c[3]||''}">${c[0]}${st.s===i?(st.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody id="tb">${tbodyHTML(tb)}</tbody></table></div>`}
 for(const tb of ['besitzer','tiere','behandlungen','artikel'])AFTER[tb]=()=>{const st=listState[tb];{const g=$('#lgrp');if(g)g.onchange=e=>{st.grp=e.target.checked;$('#tb').innerHTML=tbodyHTML(tb);loadThumbs()};$$('[data-lkat]').forEach(b=>b.onclick=()=>{st.kat=b.dataset.lkat;render()})}{const lt=$('#ltyp');if(lt)lt.onchange=e=>{st.typ=e.target.value;$('#tb').innerHTML=tbodyHTML(tb);loadThumbs()}}
@@ -1050,6 +1050,130 @@ function ausPdf(){pdfColors();const s=db.einstellungen,d=ausData();const P=new P
   d.open.forEach(a=>{need(14);P.text(L+5,y,fmtD(a.datum)+'   '+(a.lieferant||'')+'   '+(a.rnr||'')+'   '+(a.datei||''),{size:8.5});P.text(Rr-5,y,eur(Number(num(a.betrag))||0),{size:8.5,align:'right'});y-=13})}
  P.pages.forEach((pg,i)=>{P.cur=pg;P.text(L,24,`Ausgabenliste ${ausJahr} · nach Zahlungsdatum (Abflussprinzip) · erstellt am ${fmtD(today())}`,{size:7.5,color:GREY});P.text(Rr,24,'Seite '+(i+1)+' von '+P.pages.length,{size:7.5,align:'right',color:GREY})});
  return new File([P.output()],'Ausgabenliste_'+ausJahr+'.pdf',{type:'application/pdf'})}
+/* ===== Patientenbogen (ausfüllbares PDF) einlesen ===== */
+const PDFDOC={0x80:'•',0x81:'†',0x82:'‡',0x83:'…',0x84:'—',0x85:'–',0x86:'ƒ',0x87:'⁄',0x88:'‹',0x89:'›',0x8A:'−',0x8B:'‰',0x8C:'„',0x8D:'“',0x8E:'”',0x8F:'‘',0x90:'’',0x91:'‚',0x92:'™',0x93:'ﬁ',0x94:'ﬂ',0x95:'Ł',0x96:'Œ',0x97:'Š',0x98:'Ÿ',0x99:'Ž',0x9A:'ı',0x9B:'ł',0x9C:'œ',0x9D:'š',0x9E:'ž',0xA0:'€'};
+function pdfBytesToStr(b){let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return o}
+function pdfDecodeText(raw){const c=[...raw].map(ch=>ch.charCodeAt(0)&255);
+ if(c[0]===0xFE&&c[1]===0xFF){let o='';for(let i=2;i+1<c.length;i+=2)o+=String.fromCharCode(c[i]<<8|c[i+1]);return o}
+ if(c[0]===0xEF&&c[1]===0xBB&&c[2]===0xBF){try{return new TextDecoder('utf-8').decode(new Uint8Array(c.slice(3)))}catch(_){}}
+ return c.map(x=>PDFDOC[x]||String.fromCharCode(x)).join('')}
+function pdfReadString(s,i){/* i zeigt auf ( oder < */
+ if(s[i]==='<'){const j=s.indexOf('>',i);const h=s.slice(i+1,j).replace(/[^0-9a-f]/gi,'');let o='';for(let k=0;k<h.length;k+=2)o+=String.fromCharCode(parseInt((h.substr(k,2)+'0').slice(0,2),16));return[o,j+1]}
+ let o='',d=0,k=i+1;for(;k<s.length;k++){const ch=s[k];
+  if(ch==='\\'){const n=s[++k];if(n==='n')o+='\n';else if(n==='r')o+='\r';else if(n==='t')o+='\t';else if(n==='b')o+='\b';else if(n==='f')o+='\f';else if(n==='\r'){if(s[k+1]==='\n')k++}else if(n==='\n'){}else if(/[0-7]/.test(n)){let oc=n;while(oc.length<3&&/[0-7]/.test(s[k+1]))oc+=s[++k];o+=String.fromCharCode(parseInt(oc,8)&255)}else o+=n;continue}
+  if(ch==='('){d++;o+=ch;continue}if(ch===')'){if(!d)break;d--;o+=ch;continue}o+=ch}
+ return[o,k+1]}
+async function pdfInflate(bin){const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i)&255;
+ for(const fmt of ['deflate','deflate-raw']){try{const ds=new DecompressionStream(fmt);const out=await new Response(new Blob([u]).stream().pipeThrough(ds)).arrayBuffer();return pdfBytesToStr(new Uint8Array(out))}catch(_){}}return null}
+async function pdfFormFields(buf){const s=pdfBytesToStr(new Uint8Array(buf));const objs=new Map();const re=/(\d+)\s+(\d+)\s+obj\b/g;let m;
+ while((m=re.exec(s))){const st=m.index+m[0].length;let body,end;const sp=s.indexOf('stream',st),eo=s.indexOf('endobj',st);
+  if(sp>=0&&(eo<0||sp<eo)&&!/endstream/.test(s.slice(st,sp))){const es=s.indexOf('endstream',sp);end=s.indexOf('endobj',es);const dict=s.slice(st,sp);let ds=sp+6;if(s[ds]==='\r')ds++;if(s[ds]==='\n')ds++;const data=s.slice(ds,es);
+   if(/\/Type\s*\/ObjStm/.test(dict)){let txt=/\/FlateDecode/.test(dict)?await pdfInflate(data):(/\/Filter/.test(dict)?null:data);
+    if(txt){const N=+(/\/N\s+(\d+)/.exec(dict)||[])[1],F=+(/\/First\s+(\d+)/.exec(dict)||[])[1];const hd=txt.slice(0,F).trim().split(/\s+/).map(Number);
+     for(let k=0;k<N;k++){const num=hd[2*k],off=hd[2*k+1],nxt=k+1<N?hd[2*k+3]:txt.length-F;objs.delete(num);objs.set(num,txt.slice(F+off,F+nxt))}}}
+   body=dict}else{end=eo<0?s.length:eo;body=s.slice(st,end)}
+  const num=+m[1];objs.delete(num);objs.set(num,body);re.lastIndex=end>0?end:st}
+ const val=(b,key)=>{const r=new RegExp('/'+key+'(?=[\\s(<\\/\\[0-9])\\s*');const mm=r.exec(b);if(!mm)return undefined;let i=mm.index+mm[0].length;
+  if(b[i]==='('||(b[i]==='<'&&b[i+1]!=='<'))return pdfDecodeText(pdfReadString(b,i)[0]);
+  if(b[i]==='/'){return (/^\/([^\s\/<>\[\]()]+)/.exec(b.slice(i))||[])[1]}
+  const ref=/^(\d+)\s+(\d+)\s+R/.exec(b.slice(i));if(ref){const o=objs.get(+ref[1]);if(o==null)return undefined;const t=o.trim();if(t[0]==='('||(t[0]==='<'&&t[1]!=='<'))return pdfDecodeText(pdfReadString(t,0)[0]);if(t[0]==='/')return t.slice(1).split(/\s/)[0];return undefined}
+  return undefined};
+ const fields={},byNum={};
+ for(const[num,b]of objs){if(!/\/T(?=[\s(<])/.test(b))continue;const t=val(b,'T');if(t==null)continue;byNum[num]=t;const v=val(b,'V'),as=val(b,'AS');const prev=fields[t]||{};fields[t]={v:v!==undefined?v:prev.v,as:as!==undefined?as:prev.as}}
+ for(const[num,b]of objs){if(/\/T(?=[\s(<])/.test(b))continue;const p=/\/Parent\s+(\d+)\s+\d+\s+R/.exec(b);if(!p||byNum[+p[1]]==null)continue;const as=val(b,'AS');const t=byNum[+p[1]];if(as&&as!=='Off'){fields[t]=fields[t]||{};fields[t].as=as}}
+ const out={};for(const[k,o]of Object.entries(fields)){if(/^Kreuz /.test(k)){const v=o.v&&o.v!=='Off'?o.v:(o.as&&o.as!=='Off'?o.as:'');out[k]=!!v}else{out[k]=String(o.v==null?'':o.v).replace(/\r\n?/g,'\n').trim()}}
+ return out}
+/* --- Auswertung --- */
+function bogenGroups(F){const list=Object.keys(F).filter(k=>/^Kreuz \d+ /.test(k)).sort((a,b)=>parseInt(a.slice(6))-parseInt(b.slice(6))).map(k=>({k,w:k.replace(/^Kreuz \d+ /,'').split(' ')}));
+ const gs=[];list.forEach(e=>{const g=gs[gs.length-1];if(g&&g.items[0].w[0]===e.w[0])g.items.push(e);else gs.push({items:[e]})});
+ return gs.map(g=>{let n=g.items[0].w.length;g.items.forEach(e=>{let i=0;while(i<n&&i<e.w.length-1&&e.w[i]===g.items[0].w[i])i++;n=Math.min(n,i)});if(g.items.length===1)n=Math.max(1,g.items[0].w.length-1);
+  const label=g.items[0].w.slice(0,Math.max(1,n)).join(' ');return{label,opts:g.items.map(e=>({t:e.w.slice(Math.max(1,n)).join(' ')||e.w.join(' '),on:F[e.k]})),sel:g.items.filter(e=>F[e.k]).map(e=>e.w.slice(Math.max(1,n)).join(' ')||e.w.join(' '))}}).reduce((a,x)=>{const y=a.find(z=>z.label===x.label);if(y){y.opts.push(...x.opts);y.sel.push(...x.sel)}else a.push(x);return a},[])}
+const BOGEN_LAB={'Beobachtung':'Was fällt auf','Bisher untersucht oder behandelt':'Bisher untersucht/behandelt','Seit wann':'Seit wann','Wann besser':'Besser bei','Wann schlechter':'Schlechter bei','Veränderungen':'Veränderungen zuletzt','Anmerkungen Verdauung':'Anmerkungen Verdauung','Angst und Stress':'Angst / Stress','Schmerzen Beschreibung':'Schmerzen','Spielverhalten':'Spielverhalten','Empfindliche Stellen':'Empfindliche Stellen','Verhalten gegenüber anderen':'Verhalten gegenüber Menschen/Tieren','Verhaltensänderungen':'Verhaltensänderungen','Verträglichkeit':'Verhalten in Herde/mit Menschen','Verhalten und Probleme':'Probleme im Umgang/beim Reiten','Verhalten Herde und Menschen':'Verhalten in Herde/mit Menschen','Probleme im Umgang':'Probleme im Umgang/beim Reiten','Sonstiges':'Sonstiges'};
+const GRP_LAB={'Beginn':'Beginn','Kot':'Kot','Urin':'Urin','Erbricht':'Erbricht','Äppelt':'Äppelt','Kolik':'Kolik','Neben Toilette':'Macht neben die Toilette','Macht ins Haus':'Macht ins Haus','Frisst Kot':'Frisst Kot','Wesen':'Wesen','Liegeplatz':'Liegt gern','Mag lieber':'Mag lieber','Anfassen':'Anfassen','Schmerzäußerungen':'Zeigt Schmerzen','Gewicht':'Gewicht','Haltung':'Haltung','Aufgabe':'Aufgabe','Herde':'Herde','Futter':'Futter','Appetit':'Frisst','Trinken':'Trinkt','Reaktion':'Reaktion auf Impfung/Mittel','Ausland':'War im Ausland','Chronische Infektion':'Chronische Infektion','FIV FeLV':'FIV/FeLV-Test','Juckreiz':'Juckreiz','Hufe':'Hufe','Anfällig für Parasiten':'Anfällig für Parasiten','Gewünscht':'Gewünscht','Lebensmittellieferndes Tier':'Lebensmittellieferndes Tier','Tragend':'Tragend','Fohlen bei Fuß':'Fohlen bei Fuß','Erfahren':'Erfahren über'};
+function parseBogen(F){const art=F['Name der Katze']!=null?'Katze':F['Name Hund']!=null?'Hund':F['Name Pferd']!=null?'Pferd':'';if(!art)return null;
+ const g=bogenGroups(F);const G=lab=>g.find(x=>x.label===lab)||g.find(x=>x.label.startsWith(lab+' '))||null;const sel=lab=>{const x=G(lab);return x?x.sel:[]};
+ const T=k=>(F[k]||'').trim();const L=(lab,v)=>v?lab+': '+v:'';const J=a=>a.filter(Boolean).join('\n');
+ /* Besitzer */
+ let nm=T('Ihr Name').replace(/\s+/g,' '),vn='',nn=nm;if(nm.includes(',')){const p=nm.split(',');nn=p[0].trim();vn=p.slice(1).join(' ').trim()}else{const p=nm.split(' ');if(p.length>1){nn=p.pop();vn=p.join(' ')}}
+ const adr=T('Anschrift').replace(/\n+/g,', ');let strasse=adr,plz='',ort='';const pm=/(?:^|[\s,])(\d{5})\s+([^,\n]+)/.exec(adr);if(pm){plz=pm[1];ort=pm[2].trim();strasse=adr.slice(0,pm.index).replace(/[\s,]+$/,'').trim()}
+ const tel=T('Telefon');const mob=/^(\+49\s*1|0049\s*1|01[5-7])/.test(tel.replace(/[\s\/-]/g,''));
+ const kon=sel('Erfahren')[0]||'';const kontakt=/internet/i.test(kon)?'21 – Internet':/empfehl/i.test(kon)?'31 – Empfehlung':/werbung/i.test(kon)?'41 – Werbung':/privat|persön/i.test(kon)?'11 – Privat':'';
+ const B={vorname:vn,nachname:nn,strasse,plz,ort,telefon:mob?'':tel,mobil:mob?tel:'',email:T('E-Mail'),kontakt,empfohlen:T('Empfohlen von')};
+ /* Tier */
+ const gsel=sel('Geschlecht');let geschl='';const kas=gsel.includes('kastriert')||gsel.includes('Wallach');
+ if(gsel.some(x=>/Kätzin|Hündin|Stute/.test(x)))geschl=kas?'weiblich kastriert':'weiblich';else if(gsel.some(x=>/Kater|Rüde|Hengst|Wallach/.test(x)))geschl=kas?'männlich kastriert':'männlich';
+ const rf=T('Rasse / Farbe');let rasse=rf,farbe='';const rp=rf.split(/\s*[\/,]\s*/);if(rp.length>1){rasse=rp[0];farbe=rp.slice(1).join(', ')}
+ const gw=normNum(T('Gewicht')||T('Messwert Gewicht'));
+ const vor=[];for(let i=1;i<=5;i++){const r=[T('Vorgeschichte '+i+' wann'),T('Vorgeschichte '+i+' was'),T('Vorgeschichte '+i+' Behandlung')];if(r.some(Boolean))vor.push('• '+r.filter(Boolean).join(' – '))}
+ const gl=(lab)=>{const s=sel(lab).filter(v=>lab!=='Hufe'||!/auffällig/.test(v));return s.length?(GRP_LAB[lab]||lab)+': '+s.join(', '):''};
+ const gesund=J([...vor,L('Zuletzt geimpft',T('Zuletzt geimpft')),L('Zuletzt entwurmt',T('Zuletzt entwurmt')),L('Zecken-/Flohmittel',T('Zecken-/Flohmittel')),L('Zahnkontrolle',T('Zahnkontrolle')),L('Hufschmied zuletzt',T('Zuletzt beim Hufschmied')),
+  gl('Reaktion')+(T('Reaktion welche')?' – '+T('Reaktion welche'):''),gl('Ausland')+(T('Ausland wo')?' – '+T('Ausland wo'):''),gl('Chronische Infektion')+(T('Chronische Infektion welche')?' – '+T('Chronische Infektion welche'):''),gl('FIV FeLV'),gl('Anfällig für Parasiten'),gl('Juckreiz'),gl('Hufe')]);
+ const fuett=J([sel('Futter').join(', '),T('Futtersorten und Menge'),L('Mahlzeiten am Tag',T('Mahlzeiten am Tag')),L('Längste Fresspause',T('Längste Fresspause')),gl('Appetit'),gl('Trinken')]);
+ const halt=J([gl('Haltung'),gl('Aufgabe'),gl('Herde'),L('Bei Ihnen seit',T('Bei Ihnen seit')),L('Kam von',T('Kam von')),L('Haushalt',T('Haushalt')),L('Bezugspersonen',T('Bezugspersonen')),L('Auslauf am Tag',T('Auslauf am Tag')),L('Weidezeit am Tag',T('Weidezeit am Tag')),L('Beschäftigung',T('Beschäftigung (Sport, Arbeit, Spiel)')),L('Tagesablauf',T('Tagesablauf')),L('Katzentoiletten',T('Anzahl Katzentoiletten'))]);
+ const notizT=J([L('Stockmaß',T('Stockmaß')),L('Equidenpass-Nr.',T('Equidenpass-Nr')),L('Brandzeichen',T('Brandzeichen')),gl('Lebensmittellieferndes Tier'),gl('Tragend'),gl('Fohlen bei Fuß'),L('Bisherige Fohlen',T('Bisherige Fohlen')),L('Anzahl Vorbesitzer',T('Anzahl Vorbesitzer'))]);
+ const stall=T('Stall / Standort');
+ const Ti={name:T('Name der Katze')||T('Name Hund')||T('Name Pferd'),art,geschlecht:geschl,rasse,farbe,geburtsdatum:T('Geboren / Alter'),gewicht:gw,haustierarzt:T('Tierarztpraxis'),allergien:T('Allergien und Unverträglichkeiten'),medikation:T('Aktuelle Medikamente'),vorerkrankungen:gesund,fuetterung:fuett,haltung:halt,notizen:notizT,ortTyp:art==='Pferd'&&stall?'Stall':'bei Besitzer zu Hause',stall:art==='Pferd'?stall:''};
+ /* Anamnese */
+ const used=new Set(['Geschlecht','Erfahren','Futter','Appetit','Trinken','Haltung','Aufgabe','Herde','Reaktion','Ausland','Chronische Infektion','FIV FeLV','Anfällig für Parasiten','Juckreiz','Hufe','Lebensmittellieferndes Tier','Tragend','Fohlen bei Fuß','Gewünscht']);
+ const befundLab=new Set(['Allgemeinzustand','Fell und Haut','Pfoten und Krallen','Augen','Ohren','Nase','Nüstern','Maul','Zähne','Lymphknoten','Herz und Kreislauf','Atemwege','Bauch','Nieren und Blase','Hinterleib','Rücken und Gelenke','Rücken und Beine','Hufe Befund']);
+ const isBef=x=>befundLab.has(x.label)||(x.opts.length===2&&x.opts.every(o=>/^(unauffällig|auffällig)$/.test(o.t)))||/^(Zähne|Hufe)$/.test(x.label)&&x.opts.some(o=>/auffällig/.test(o.t));
+ const verl=g.filter(x=>/^Verträglich mit /.test(x.label)&&x.sel.length).map(x=>x.label.replace('Verträglich mit ','')+' '+x.sel.join('/'));
+ const grpLines=g.filter(x=>x.sel.length&&!used.has(x.label)&&!isBef(x)&&!/^Verträglich mit /.test(x.label)).map(x=>(GRP_LAB[x.label]||x.label)+': '+x.sel.join(', '));
+ const ana=J([L('Was fällt auf',T('Beobachtung')),grpLines.find(l=>l.startsWith('Beginn'))||'',L('Seit wann',T('Seit wann')),L('Besser bei',T('Wann besser')),L('Schlechter bei',T('Wann schlechter')),L('Bisher untersucht/behandelt',T('Bisher untersucht oder behandelt')),L('Veränderungen zuletzt',T('Veränderungen')),
+  '',...grpLines.filter(l=>!l.startsWith('Beginn')),verl.length?'Verträglich mit: '+verl.join(', '):'',L('Anmerkungen Verdauung',T('Anmerkungen Verdauung')),
+  L('Angst / Stress',T('Angst und Stress')),L('Schmerzen',T('Schmerzen Beschreibung')),L('Empfindliche Stellen',T('Empfindliche Stellen')),L('Spielverhalten',T('Spielverhalten')),L('Verhalten gegenüber Menschen/Tieren',T('Verhalten gegenüber anderen')),L('Verhalten in Herde/mit Menschen',T('Verträglichkeit')),L('Probleme im Umgang/beim Reiten',T('Verhalten und Probleme')),L('Verhalten in Herde/mit Menschen',T('Verhalten Herde und Menschen')),L('Probleme im Umgang/beim Reiten',T('Probleme im Umgang')),L('Verhaltensänderungen',T('Verhaltensänderungen')),
+  '',gl('Gewünscht')?'Gewünschte Therapie: '+sel('Gewünscht').join(', '):'',L('Sonstiges',T('Sonstiges'))]).replace(/\n{3,}/g,'\n\n').trim();
+ /* Befund (Untersuchung Seite 2) */
+ const mw=[L('Gewicht',T('Messwert Gewicht')),L('Temperatur',T('Messwert Temperatur')),L('Puls',T('Messwert Puls')),L('Atmung',T('Messwert Atmung'))].filter(Boolean).join(' · ');
+ const bef=[mw];g.filter(isBef).forEach(x=>{const area=x.label.replace(/ Befund$/,'');const txt=T(area+' Befund');const se=area==='Hufe'?x.sel.filter(v=>/auffällig/.test(v)):x.sel;if(se.length||txt)bef.push(area+': '+[se.join(', '),txt].filter(Boolean).join(' – '))});
+ Object.keys(F).filter(k=>/ Befund$/.test(k)&&T(k)&&!g.some(x=>x.label===k.replace(/ Befund$/,''))).forEach(k=>bef.push(k.replace(/ Befund$/,'')+': '+T(k)));
+ /* nicht zugeordnete Textfelder nicht verlieren */
+ const known=new Set(['Ihr Name','Anschrift','Telefon','E-Mail','Name der Katze','Name Hund','Name Pferd','Rasse / Farbe','Geboren / Alter','Gewicht','Tierarztpraxis','Ausgefüllt am','Empfohlen von','Stall / Standort','Katze und Halter Seite 2','Hund und Halter Seite 2','Pferd und Halter Seite 2','Allergien und Unverträglichkeiten','Aktuelle Medikamente','Zuletzt geimpft','Zuletzt entwurmt','Zecken-/Flohmittel','Zahnkontrolle','Zuletzt beim Hufschmied','Reaktion welche','Ausland wo','Chronische Infektion welche','Futtersorten und Menge','Mahlzeiten am Tag','Längste Fresspause','Bei Ihnen seit','Kam von','Haushalt','Bezugspersonen','Auslauf am Tag','Weidezeit am Tag','Beschäftigung (Sport, Arbeit, Spiel)','Tagesablauf','Anzahl Katzentoiletten','Stockmaß','Equidenpass-Nr','Brandzeichen','Bisherige Fohlen','Anzahl Vorbesitzer','Messwert Gewicht','Messwert Temperatur','Messwert Puls','Messwert Atmung',...Object.keys(BOGEN_LAB)]);
+ const rest=Object.keys(F).filter(k=>!/^Kreuz /.test(k)&&!/^Vorgeschichte /.test(k)&&!/ Befund$/.test(k)&&!known.has(k)&&T(k)).map(k=>k+': '+T(k));
+ const datum=normDate(T('Ausgefüllt am'))||today();
+ return{art,B,Ti,ana:J([ana,...rest]),befund:bef.filter(Boolean).join('\n'),datum,ausgefuellt:T('Ausgefüllt am')}}
+let BOGEN=null;
+async function bogenRead(file){let F;try{F=await pdfFormFields(await file.arrayBuffer())}catch(e){F=null}
+ const P=F&&parseBogen(F);
+ if(!P){modal(`<div class="mcard narrow"><div class="mh"><h2>Patientenbogen einlesen</h2><button class="icon-btn" data-act="close">${ic('x')}</button></div><div class="mb"><p><b>In dieser Datei wurden keine ausgefüllten Formularfelder gefunden.</b></p><p class="small">Das Einlesen funktioniert nur mit den Patientenbögen Katze, Hund und Pferd, die am Gerät ausgefüllt wurden. Von Hand ausgefüllte, ausgedruckte oder eingescannte Bögen kann die App nicht lesen – hängen Sie diese einfach als PDF beim Patienten an.</p></div></div>`);return}
+ if(!P.B.nachname&&!P.Ti.name){toast('Der Bogen ist noch nicht ausgefüllt');}
+ const ci2=x=>String(x||'').trim().toLowerCase();
+ const bm=db.besitzer.find(b=>P.B.email&&ci2(b.email)===ci2(P.B.email))||db.besitzer.find(b=>ci2(b.nachname)===ci2(P.B.nachname)&&ci2(b.vorname)===ci2(P.B.vorname)&&P.B.nachname);
+ const tm=bm?db.tiere.find(t=>t.besitzerId===bm.id&&ci2(t.name)===ci2(P.Ti.name)):null;
+ BOGEN={P,file,bm,tm};bogenDialog()}
+function bogenDialog(){const{P,bm,tm}=BOGEN;const B=P.B,Ti=P.Ti;
+ const inp=(k,l,v,w)=>`<div class="fld${w?' w'+w:''}"><label>${l}</label><input class="inp" data-bg="${k}" value="${esc(v||'')}"></div>`;
+ const sl=(k,l,v,o)=>`<div class="fld"><label>${l}</label><select class="inp" data-bg="${k}">${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
+ const ta=(k,l,v,r)=>`<div class="fld w3"><label>${l}</label><textarea class="inp" data-bg="${k}" rows="${r||3}">${esc(v||'')}</textarea></div>`;
+ const kn=!bm?nextFreeNr(artCode(Ti.art),optCode(B.kontakt)):'';
+ modal(`<div class="mcard"><div class="mh"><h2>Patientenbogen ${esc(P.art)}${P.ausgefuellt?' · ausgefüllt am '+esc(P.ausgefuellt):''}</h2><button class="icon-btn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><div class="mb">
+ <p class="small muted" style="margin-top:0">Bitte prüfen und bei Bedarf korrigieren. Erst mit „Übernehmen“ wird etwas gespeichert.</p>
+ <fieldset><legend>Besitzer</legend>${bm?`<div class="warnbox" style="background:var(--c-besitzer);color:var(--i-besitzer);font-weight:400">Vorhandener Besitzer gefunden: <b>${esc(bName(bm))}</b>${bm.kundennr?' · Kd.-Nr. '+esc(bm.kundennr):''}. Leere Felder werden ergänzt, Vorhandenes bleibt.<label class="chk" style="margin-top:6px"><input type="checkbox" data-bg="_newB"> trotzdem als neuen Besitzer anlegen</label></div>`:''}
+ <div class="fgrid">${inp('vorname','Vorname',B.vorname)}${inp('nachname','Nachname',B.nachname,2)}${inp('strasse','Straße und Hausnummer',B.strasse,2)}${inp('plz','PLZ',B.plz)}${inp('ort','Ort',B.ort,2)}${inp('telefon','Telefon',B.telefon)}${inp('mobil','Mobil',B.mobil)}${inp('email','E-Mail',B.email,2)}
+ ${sl('kontakt','Kontakt woher?',B.kontakt,['',...NR_KONTAKT])}${!bm?inp('kundennr','Kundennummer',kn):''}${B.empfohlen?inp('empfohlen','Empfohlen von',B.empfohlen,2):''}</div></fieldset>
+ <fieldset><legend>Patient</legend>${tm?`<div class="warnbox" style="background:var(--c-tiere);color:var(--i-tiere);font-weight:400">${esc(tm.name)} ist bei diesem Besitzer schon angelegt – leere Felder werden ergänzt, Gesundheitsangaben angehängt.</div>`:''}
+ <div class="fgrid">${inp('t.name','Name',Ti.name)}${sl('t.art','Tierart',Ti.art,ARTEN)}${sl('t.geschlecht','Geschlecht',Ti.geschlecht,GESCHL)}${inp('t.rasse','Rasse',Ti.rasse)}${inp('t.farbe','Farbe / Abzeichen',Ti.farbe)}${inp('t.geburtsdatum','Geboren / Alter',Ti.geburtsdatum)}${inp('t.gewicht','Gewicht (kg)',Ti.gewicht===''?'':String(Ti.gewicht).replace('.',','))}${inp('t.haustierarzt','Haustierarzt',Ti.haustierarzt,2)}${Ti.stall?inp('t.stall','Stall / Standort',Ti.stall,3):''}
+ ${ta('t.medikation','Aktuelle Medikation',Ti.medikation,2)}${ta('t.allergien','Allergien & Unverträglichkeiten',Ti.allergien,2)}${ta('t.vorerkrankungen','Vorerkrankungen / Gesundheit bisher',Ti.vorerkrankungen,4)}${ta('t.fuetterung','Fütterung',Ti.fuetterung,3)}${ta('t.haltung','Haltung',Ti.haltung,3)}${Ti.notizen?ta('t.notizen','Notizen',Ti.notizen,3):''}</div></fieldset>
+ <fieldset><legend>Erstanamnese</legend><label class="chk"><input type="checkbox" data-bg="_beh" checked> als Behandlung „Erstanamnese“ anlegen</label><div class="fgrid">${`<div class="fld"><label>Datum</label><input type="date" class="inp" data-bg="h.datum" value="${esc(P.datum)}"></div>`}${ta('h.anamnese','Anamnese',P.ana,10)}${ta('h.befund','Befund',P.befund,4)}</div>
+ <label class="chk" style="margin-top:8px"><input type="checkbox" data-bg="_pdf" checked> Original-PDF beim Patienten als Anhang speichern</label></fieldset>
+ </div><div class="mf"><button class="btn ghost" data-act="close">Abbrechen</button><span class="sp"></span><button class="btn primary" data-act="bogenSave">${ic('check',16)} Übernehmen</button></div></div>`);
+ const ks=$('#modal [data-bg=kontakt]');if(ks&&!bm)ks.onchange=()=>{const k=$('#modal [data-bg=kundennr]');const art=$('#modal [data-bg="t.art"]').value;if(k)k.value=nextFreeNr(artCode(art),optCode(ks.value))}}
+async function bogenSave(){if(!BOGEN)return;const{P,file}=BOGEN;let{bm,tm}=BOGEN;const V={};$$('#modal [data-bg]').forEach(x=>{V[x.dataset.bg]=x.type==='checkbox'?x.checked:x.value.trim()});
+ if(!V.nachname&&!V['t.name']){toast('Bitte mindestens Nachname oder Tiername angeben');return}
+ lastSnap=JSON.stringify(db);const now=new Date().toISOString();
+ if(V._newB){bm=null;tm=null}
+ const bo={vorname:V.vorname,nachname:V.nachname,strasse:V.strasse,plz:V.plz,ort:V.ort,telefon:V.telefon,mobil:V.mobil,email:V.email,kontakt:V.kontakt};
+ let b=bm;if(b){fillEmpty(b,bo)}else{b={id:uid(),erstellt:now,status:'aktiv',...bo,nrTierart:NR_TIER.find(x=>x.startsWith(artCode(V['t.art'])))||'',kundennr:V.kundennr||''};if(V.empfohlen)b.notizen='Empfohlen von: '+V.empfohlen;db.besitzer.push(b)}
+ if(bm&&V.empfohlen&&!String(b.notizen||'').includes(V.empfohlen))b.notizen=[b.notizen,'Empfohlen von: '+V.empfohlen].filter(Boolean).join('\n');
+ const to={name:V['t.name'],art:V['t.art'],geschlecht:V['t.geschlecht'],rasse:V['t.rasse'],farbe:V['t.farbe'],geburtsdatum:V['t.geburtsdatum'],gewicht:normNum(V['t.gewicht']||''),haustierarzt:V['t.haustierarzt']};
+ if(V['t.stall']){to.ortTyp='Stall';to.stall=V['t.stall']}
+ const long=['medikation','allergien','vorerkrankungen','fuetterung','haltung','notizen'];const stamp='Patientenbogen '+fmtD(V['h.datum']||today())+':';
+ let t=tm;if(t){fillEmpty(t,to);long.forEach(k=>{const v=V['t.'+k];if(!v)return;if(!t[k])t[k]=v;else if(!String(t[k]).includes(v))t[k]=t[k]+'\n\n'+stamp+'\n'+v})}
+ else{t={id:uid(),erstellt:now,besitzerId:b.id,ortTyp:'bei Besitzer zu Hause',...to};long.forEach(k=>{if(V['t.'+k])t[k]=V['t.'+k]});db.tiere.push(t)}
+ if(V._pdf&&file){try{const a={id:uid(),name:file.name||('Patientenbogen_'+(t.name||'')+'.pdf'),type:'application/pdf',size:file.size,datum:now};await FDB.put({...a,blob:file});(t.anhaenge??=[]).push(a)}catch(_){toast('PDF konnte nicht gespeichert werden – Speicher voll?')}}
+ if(V._beh){db.behandlungen.push({id:uid(),erstellt:now,tierId:t.id,datum:V['h.datum']||today(),anlass:'Erstanamnese',therapieart:'Erstanamnese',anamnese:V['h.anamnese'],befund:V['h.befund'],positionen:[]})}
+ save();BOGEN=null;closeModal();toast(`Übernommen: ${bName(b)} · ${t.name||'Patient'}`);location.hash='tier-'+t.id}
+
 function invDue(r){if(!r.datum)return'';const d=new Date(r.datum+'T12:00');d.setDate(d.getDate()+(Number(db.einstellungen.zahlungsziel)||14));return iso(d)}
 function invPayText(r){if(r.status==='storniert')return'Diese Rechnung wurde storniert. Es ist kein Betrag zu zahlen.';
  if(r.status==='bezahlt'){const am=r.bezahltAm?' am '+fmtD(r.bezahltAm):'';return r.zahlart==='bar'?`Den Rechnungsbetrag habe ich${am} in bar dankend erhalten.`:`Den Rechnungsbetrag habe ich${am}${r.zahlart?' per '+r.zahlart:''} dankend erhalten.`}
@@ -1171,7 +1295,8 @@ function vImport(){
  const step1=`<div class="card"><h2>1 · Datei wählen</h2><div class="grid2" style="margin-top:6px"><div><p style="margin:0 0 8px"><b>Aus Numbers (iPad):</b> Tabelle öffnen → <i>•••</i> → <i>Exportieren</i> → <b>CSV</b> → „In Dateien sichern“. Jede Tabelle wird eine eigene CSV-Datei.</p><p style="margin:0"><b>Aus Ninox:</b> jede Tabelle über „Daten exportieren“ als <b>CSV</b> speichern (falls die iPad-App das nicht anbietet: in der Mac-App oder im Browser auf ninox.com) und in iCloud Drive ablegen.</p><p class="hint">Reihenfolge: zuerst Besitzer, dann Tiere, dann Behandlungspositionen. Die <b>Kundennummer</b> verbindet alles miteinander. Doppelte Einträge (gleicher Name/E-Mail/Chip) werden zusammengeführt – vorhandene Felder werden nur ergänzt, nie überschrieben.</p></div>
  <label class="drop" id="drop"><input type="file" id="fileIn" accept=".csv,.tsv,.txt,.ics,text/csv,text/plain,text/comma-separated-values,text/calendar" hidden>${ic('up',28)}<p style="margin:8px 0 4px"><b>Hier tippen und CSV- oder Kalenderdatei (.ics) auswählen</b></p><span class="muted small">Trennzeichen ; , oder Tab werden erkannt</span></label></div></div>`;
  if(IMP&&IMP.ics)return vIcs();
- if(!IMP)return`<div class="head"><div><h1>Daten importieren</h1><p>Ninox und Numbers zusammenführen</p></div></div>${step1}${lastSnap?undoCard():''}`;
+ const bogenCard=`<div class="card" style="margin-top:18px"><h2>Patientenbogen einlesen (PDF)</h2><p class="small" style="margin:4px 0 10px">Am Gerät ausgefüllte Patientenbögen <b>Katze, Hund oder Pferd</b> einlesen: Besitzer, Patient und eine vorbereitete Erstanamnese werden angelegt – nach Ihrer Prüfung.</p><label class="btn primary">${ic('up',16)} Patientenbogen wählen<input type="file" accept="application/pdf,.pdf" hidden data-bogen="1"></label></div>`;
+ if(!IMP)return`<div class="head"><div><h1>Daten importieren</h1><p>Ninox und Numbers zusammenführen</p></div></div>${step1}${bogenCard}${lastSnap?undoCard():''}`;
  const{headers,rows,map,target,opt}=IMP;const groups=TARGETS[target].g;
  const opts=v=>`<option value="">– nicht übernehmen –</option>`+groups.map(g=>`<optgroup label="${GROUPS[g][1]}">${gFields(g).map(fd=>`<option value="${g}.${fd.k}"${v===g+'.'+fd.k?' selected':''}>${esc(fd.l)}</option>`).join('')}</optgroup>`).join('');
  const r=IMP.result;
@@ -1279,6 +1404,7 @@ const attCard=(tb,r)=>`<div class="card"><div class="ch"><h2>Anhänge & Links</h
 function shrink(file){return new Promise(res=>{if(!/^image\/(jpeg|png|heic|heif|webp)/.test(file.type)||file.size<1.2e6)return res(file);const u=URL.createObjectURL(file);const im=new Image();
  im.onload=()=>{const s=Math.min(1,2400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b&&b.size<file.size?b:file),'image/jpeg',.85)};
  im.onerror=()=>{URL.revokeObjectURL(u);res(file)};im.src=u})}
+document.addEventListener('change',e=>{const inp=e.target;if(inp.dataset&&inp.dataset.bogen&&inp.files.length){const f=inp.files[0];inp.value='';bogenRead(f)}});
 document.addEventListener('change',async e=>{const inp=e.target;if(!inp.dataset||!inp.dataset.attach||!inp.files.length)return;const isForm=inp.dataset.attach==='form';const[tb,id]=inp.dataset.attach.split(':');const rec=isForm?null:get(tb,id);if(isForm?!formCtx:!rec)return;toast('Wird gespeichert …');
  try{for(const file of [...inp.files]){if(file.size>300*1048576){toast(file.name+' ist zu groß (über 300 MB)');continue}const blob=await shrink(file);let name=file.name||'Foto.jpg';if(blob!==file&&!/\.jpe?g$/i.test(name))name=name.replace(/\.[^.]+$/,'')+'.jpg';const a={id:uid(),name,type:blob.type||file.type||'application/octet-stream',size:blob.size,datum:new Date().toISOString()};await FDB.put({...a,blob});if(isForm)formCtx.pending.push(a);else(rec.anhaenge??=[]).push(a)}inp.value='';
  if(isForm){const box=$('#formAtt');if(box){box.innerHTML=formAttHTML([...formCtx.base,...formCtx.pending]);loadThumbs()}toast('Hinzugefügt – wird mit „Speichern“ übernommen')}else{save();render();toast('Anhang gespeichert')}}
@@ -1652,6 +1778,7 @@ document.addEventListener('click',async e=>{
   case'ausPdf':return saveFile(ausPdf());
   case'ausCsv':return download('Ausgabenliste_'+ausJahr+'.csv',ausCSV(),'text/csv;charset=utf-8');
   case'ausPay':{e.stopPropagation();const a=get('ausgaben',d.id);if(!a)return;a.bezahltAm=today();save();render();toast('Als bezahlt eingetragen');return}
+  case'bogenSave':return bogenSave();
   case'ext':{e.stopPropagation();let u=d.url||'';if(u&&!/^https?:\/\//i.test(u))u='https://'+u;if(u)window.open(u,'_blank','noopener');return}
   case'mNoFahrt':{e.stopPropagation();const m=get('termine',d.id);if(!m)return;m.keineFahrt=true;save();render();toast('Ohne Fahrt abgeschlossen');return}
   case'fahrtGrp':{const ids=$$(`[data-fg="${d.id}"]:checked`).map(i=>i.value);if(!ids.length){toast('Bitte mindestens einen Termin anhaken');return}return fahrtFromTermine(ids)}
